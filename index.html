@@ -10,47 +10,47 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
     <script type="module" src="/src/js/app.js"></script>
   </head>
-  <body data-page="home">
+  <body data-page="home" data-title-key="home.title">
     <div id="site-header"></div>
 
     <section class="hero">
       <div class="hero-media" id="hero-media"></div>
       <div class="hero-copy">
-        <span class="eyebrow">The heart of the Balkans</span>
-        <h1>Discover the Beauty <span class="italic-gold">of Kosovo</span></h1>
-        <p class="lead">Placeholder copy: explore landscapes, traditions, and unforgettable experiences in a small country with a big welcome.</p>
+        <span class="eyebrow" data-i18n="home.eyebrow">The heart of the Balkans</span>
+        <h1 data-i18n-html="home.h1">Discover the Beauty <span class="italic-gold">of Kosovo</span></h1>
+        <p class="lead" data-i18n="home.lead">Explore landscapes, traditions, and unforgettable experiences in a small country with a big welcome.</p>
         <div class="hero-actions">
-          <a class="btn btn-gold" href="/destinations.html">Explore Destinations →</a>
-          <a class="btn btn-ghost" href="/about.html">Discover Kosovo</a>
+          <a class="btn btn-gold" href="/destinations.html" data-i18n="home.exploreDest">Explore Destinations →</a>
+          <a class="btn btn-ghost" href="/about.html" data-i18n="home.discoverKosovo">Discover Kosovo</a>
         </div>
       </div>
-      <div class="scroll-hint">Scroll ↓</div>
+      <div class="scroll-hint" data-i18n="home.scroll">Scroll ↓</div>
       <div class="hero-dots" id="hero-dots"></div>
       <div class="stats-bar">
-        <div><strong>2,656 m</strong><span>Highest peak</span></div>
-        <div><strong>3</strong><span>UNESCO sites</span></div>
-        <div><strong>16</strong><span>Mirusha lakes</span></div>
-        <div><strong>∞</strong><span>Hospitality</span></div>
+        <div><strong>2,656 m</strong><span data-i18n="home.peak">Highest peak</span></div>
+        <div><strong>3</strong><span data-i18n="home.unesco">UNESCO sites</span></div>
+        <div><strong>16</strong><span data-i18n="home.lakes">Mirusha lakes</span></div>
+        <div><strong>∞</strong><span data-i18n="home.hospitality">Hospitality</span></div>
       </div>
     </section>
 
     <section class="section">
       <div class="wrap split">
         <div class="reveal">
-          <span class="eyebrow green">Welcome to Kosovo</span>
-          <h2>A small country with a <span class="italic-gold">big heart</span></h2>
-          <p class="lead">Placeholder copy: Kosovo sits at the crossroads of the Balkans, with mountain roads, old towns, and a table that is always set for guests.</p>
+          <span class="eyebrow green" data-i18n="home.welcome">Welcome to Kosovo</span>
+          <h2 data-i18n-html="home.heart">A small country with a <span class="italic-gold">big heart</span></h2>
+          <p class="lead" data-i18n="home.heartLead">Kosovo sits at the crossroads of the Balkans, with mountain roads, old towns, and a table that is always set for guests.</p>
           <div class="feature-grid">
-            <article class="feature"><div class="ico">▲</div><h3>Untouched nature</h3><p>Placeholder: hike, ski and swim in landscapes free of crowds.</p></article>
-            <article class="feature"><div class="ico">⌂</div><h3>Rich heritage</h3><p>Placeholder: Ottoman bazaars, medieval monasteries and ancient fortresses.</p></article>
-            <article class="feature"><div class="ico">♡</div><h3>Legendary hospitality</h3><p>Placeholder: guests are sacred. You’ll arrive a stranger and leave a friend.</p></article>
-            <article class="feature"><div class="ico">€</div><h3>Great value</h3><p>Placeholder: some of the most affordable travel in Europe, with the euro as currency.</p></article>
+            <article class="feature"><div class="ico">▲</div><h3 data-i18n="home.natureTitle">Untouched nature</h3><p data-i18n="home.natureText">Hike, ski and swim in landscapes free of crowds.</p></article>
+            <article class="feature"><div class="ico">⌂</div><h3 data-i18n="home.heritageTitle">Rich heritage</h3><p data-i18n="home.heritageText">Ottoman bazaars, medieval monasteries and ancient fortresses.</p></article>
+            <article class="feature"><div class="ico">♡</div><h3 data-i18n="home.hostTitle">Legendary hospitality</h3><p data-i18n="home.hostText">Guests are sacred. You’ll arrive a stranger and leave a friend.</p></article>
+            <article class="feature"><div class="ico">€</div><h3 data-i18n="home.valueTitle">Great value</h3><p data-i18n="home.valueText">Some of the most affordable travel in Europe, with the euro as currency.</p></article>
           </div>
         </div>
         <div class="polaroids reveal">
           <div class="polaroid a"><div class="ph ph-stone" data-label="Prizren old town" data-photo="prizren.jpg"></div></div>
           <div class="polaroid b"><div class="ph ph-forest" data-label="Rugova Canyon" data-photo="rugova.jpg"></div></div>
-          <div class="area-pill"><strong>10,887</strong><span>KM² · AREA</span></div>
+          <div class="area-pill"><strong>10,887</strong><span data-i18n="home.area">KM² · AREA</span></div>
         </div>
       </div>
     </section>
@@ -58,9 +58,9 @@
     <section class="section tight">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow green">Explore by theme</span>
-          <h2>What will you discover?</h2>
-          <p>Historic towns, alpine peaks, waterfalls and centuries of heritage, all within a few hours of each other.</p>
+          <span class="eyebrow green" data-i18n="home.themeEyebrow">Explore by theme</span>
+          <h2 data-i18n="home.themeTitle">What will you discover?</h2>
+          <p data-i18n="home.themeLead">Historic towns, alpine peaks, waterfalls and centuries of heritage, all within a few hours of each other.</p>
         </div>
         <div class="theme-grid" id="theme-grid"></div>
       </div>
@@ -69,9 +69,9 @@
     <section class="section">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow green">Top destinations</span>
-          <h2>Places you’ll never forget</h2>
-          <p>Drag the carousel to browse. Hearts save a place for later.</p>
+          <span class="eyebrow green" data-i18n="home.topEyebrow">Top destinations</span>
+          <h2 data-i18n="home.topTitle">Places you’ll never forget</h2>
+          <p data-i18n="home.topLead">Drag the carousel to browse. Hearts save a place for later.</p>
         </div>
         <div class="carousel" id="dest-carousel"></div>
       </div>
@@ -81,16 +81,16 @@
       <div class="wrap">
         <div class="band-head reveal">
           <div>
-            <span class="eyebrow">Nature & adventure</span>
-            <h2>Wild, untouched and waiting</h2>
-            <p class="lead">Canyons, glacial lakes, waterfalls and peaks: Kosovo is an adventurer’s playground.</p>
+            <span class="eyebrow" data-i18n="home.wildEyebrow">Nature & adventure</span>
+            <h2 data-i18n="home.wildTitle">Wild, untouched and waiting</h2>
+            <p class="lead" data-i18n="home.wildLead">Canyons, glacial lakes, waterfalls and peaks: Kosovo is an adventurer’s playground.</p>
           </div>
-          <a class="btn btn-gold" href="/nature.html">Explore nature →</a>
+          <a class="btn btn-gold" href="/nature.html" data-i18n="home.exploreNature">Explore nature →</a>
         </div>
         <div class="mosaic reveal">
           <div class="tile tall">
             <div class="ph ph-forest" data-label="Rugova Canyon" data-photo="rugova.jpg"></div>
-            <div class="cap"><div class="region">600–2,500 m</div><h3>Rugova Canyon</h3><p>Placeholder copy: a dramatic gorge carved by the Lumbardhi river.</p></div>
+            <div class="cap"><div class="region">600–2,500 m</div><h3>Rugova Canyon</h3><p data-i18n="home.rugovaCap">A dramatic gorge carved by the Lumbardhi river.</p></div>
           </div>
           <div class="mosaic-side">
             <div class="tile"><div class="ph ph-lake" data-label="Mirusha Waterfalls" data-photo="mirusha.jpg"></div><div class="cap"><h3>Mirusha Waterfalls</h3></div></div>
@@ -109,17 +109,17 @@
       <div class="parallax-media"><div class="ph ph-snow" data-label="Sharr Mountains" data-photo="sharr.jpg"></div></div>
       <div class="copy reveal">
         <span class="eyebrow">Sharr Mountains</span>
-        <h2>Where the ridgelines open</h2>
-        <p>Placeholder copy: a parallax banner for the high country, with room for a real photograph later.</p>
+        <h2 data-i18n="home.parallaxTitle">Where the ridgelines open</h2>
+        <p data-i18n="home.parallaxLead">High country above the Sharr range, with wide views and cool mountain air.</p>
       </div>
     </section>
 
     <section class="section">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow green">Hidden gems</span>
-          <h2>Off the beaten path</h2>
-          <p>Lesser-known corners of Kosovo for travellers who like to wander a little further.</p>
+          <span class="eyebrow green" data-i18n="home.gemsEyebrow">Hidden gems</span>
+          <h2 data-i18n="home.gemsTitle">Off the beaten path</h2>
+          <p data-i18n="home.gemsLead">Lesser-known corners of Kosovo for travellers who like to wander a little further.</p>
         </div>
         <div class="theme-grid" id="gem-grid"></div>
       </div>
@@ -128,12 +128,12 @@
     <section class="section tight" id="map">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow green">Interactive map</span>
-          <h2>Find your way around Kosovo</h2>
-          <p>Tap a marker to preview a place, open its guide or get directions.</p>
+          <span class="eyebrow green" data-i18n="home.mapEyebrow">Interactive map</span>
+          <h2 data-i18n="home.mapTitle">Find your way around Kosovo</h2>
+          <p data-i18n="home.mapLead">Tap a marker to preview a place, open its guide or get directions.</p>
         </div>
         <div class="map-shell reveal">
-          <svg class="kosovo-map" id="kosovo-map" viewBox="0 0 720 520" role="img" aria-label="Placeholder map of Kosovo"></svg>
+          <svg class="kosovo-map" id="kosovo-map" viewBox="0 0 720 520" role="img" aria-label="Map of Kosovo" data-i18n-aria="home.mapAria"></svg>
           <div class="map-popup" id="map-popup"></div>
         </div>
       </div>
@@ -142,14 +142,14 @@
     <section class="section">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow green">Food & culture</span>
-          <h2>Taste the traditions</h2>
-          <p>Centuries of history, flavours and craftsmanship shaped by many civilisations.</p>
+          <span class="eyebrow green" data-i18n="home.foodEyebrow">Food & culture</span>
+          <h2 data-i18n="home.foodTitle">Taste the traditions</h2>
+          <p data-i18n="home.foodLead">Centuries of history, flavours and craftsmanship shaped by many civilisations.</p>
         </div>
         <div class="food-grid" id="home-food"></div>
         <div class="hero-actions" style="justify-content:center;margin-top:28px">
-          <a class="btn btn-green" href="/food.html">Food →</a>
-          <a class="btn btn-outline" href="/culture.html">Culture →</a>
+          <a class="btn btn-green" href="/food.html" data-i18n="home.foodCta">Food →</a>
+          <a class="btn btn-outline" href="/culture.html" data-i18n="home.cultureCta">Culture →</a>
         </div>
       </div>
     </section>
@@ -157,10 +157,10 @@
     <section class="section tight">
       <div class="wrap">
         <div class="cta-panel reveal">
-          <span class="eyebrow">Trip planner</span>
-          <h2>Your perfect itinerary in seconds</h2>
-          <p>Choose your interests and travel days, and we’ll craft a day-by-day route through Kosovo.</p>
-          <a class="btn btn-gold" href="/plan.html">Start planning</a>
+          <span class="eyebrow" data-i18n="home.ctaEyebrow">Trip planner</span>
+          <h2 data-i18n="home.ctaTitle">Your perfect itinerary in seconds</h2>
+          <p data-i18n="home.ctaLead">Choose your interests and travel days, and we’ll craft a day-by-day route through Kosovo.</p>
+          <a class="btn btn-gold" href="/plan.html" data-i18n="home.ctaBtn">Start planning</a>
         </div>
       </div>
     </section>
@@ -169,8 +169,8 @@
       <div class="wrap">
         <div class="toolbar reveal">
           <div>
-            <span class="eyebrow green">Gallery</span>
-            <h2>Kosovo through the lens</h2>
+            <span class="eyebrow green" data-i18n="home.galleryEyebrow">Gallery</span>
+            <h2 data-i18n="home.galleryTitle">Kosovo through the lens</h2>
           </div>
         </div>
         <div class="gallery-track" id="gallery-track"></div>

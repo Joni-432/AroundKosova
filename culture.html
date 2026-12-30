@@ -10,21 +10,21 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
     <script type="module" src="/src/js/app.js"></script>
   </head>
-  <body data-page="culture">
+  <body data-page="culture" data-title-key="culture.title">
     <div id="site-header"></div>
     <section class="page-hero">
       <div class="page-hero-media"><div class="ph ph-dusk" data-label="Kulla of Dranoc" data-photo="dranoc.jpg"></div></div>
       <div class="hero-copy">
-        <span class="eyebrow">Culture & heritage</span>
-        <h1>Living traditions</h1>
-        <p class="lead">Placeholder copy: hospitality, craft, music, and festivals still shape daily life.</p>
+        <span class="eyebrow" data-i18n="culture.eyebrow">Culture & heritage</span>
+        <h1 data-i18n="culture.h1">Living traditions</h1>
+        <p class="lead" data-i18n="culture.lead">Hospitality, craft, music, and festivals still shape daily life.</p>
       </div>
     </section>
     <section class="section">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow green">Living traditions</span>
-          <h2>Living traditions</h2>
+          <span class="eyebrow green" data-i18n="culture.traditions">Living traditions</span>
+          <h2 data-i18n="culture.traditions">Living traditions</h2>
         </div>
         <div class="trad-grid" id="trad-grid"></div>
       </div>
@@ -32,8 +32,8 @@
     <section class="section tight">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow green">Culture & heritage</span>
-          <h2>Historical landmarks</h2>
+          <span class="eyebrow green" data-i18n="culture.eyebrow">Culture & heritage</span>
+          <h2 data-i18n="culture.landmarks">Historical landmarks</h2>
         </div>
         <div class="land-grid" id="land-grid"></div>
       </div>
@@ -41,8 +41,8 @@
     <section class="section band-dark">
       <div class="wrap fest-split">
         <div>
-          <span class="eyebrow">Culture & heritage</span>
-          <h2>Festivals & celebrations</h2>
+          <span class="eyebrow" data-i18n="culture.eyebrow">Culture & heritage</span>
+          <h2 data-i18n="culture.festivals">Festivals & celebrations</h2>
           <div class="fest-photo" id="fest-photo"><div class="ph ph-dusk" data-label="Dokufest" data-photo="dokufest.jpg"></div></div>
         </div>
         <div id="fest-list"></div>
@@ -51,8 +51,8 @@
     <section class="section">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow green">Made by hand</span>
-          <h2>Traditional crafts</h2>
+          <span class="eyebrow green" data-i18n="culture.handmade">Made by hand</span>
+          <h2 data-i18n="culture.crafts">Traditional crafts</h2>
         </div>
         <div class="craft-grid" id="craft-grid"></div>
       </div>

@@ -10,14 +10,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
     <script type="module" src="/src/js/app.js"></script>
   </head>
-  <body data-page="destinations">
+  <body data-page="destinations" data-title-key="dest.title">
     <div id="site-header"></div>
     <section class="page-hero">
       <div class="page-hero-media"><div class="ph ph-forest" data-label="Prizren" data-photo="prizren.jpg"></div></div>
       <div class="hero-copy">
-        <span class="eyebrow">Destinations</span>
-        <h1>Places you will love.</h1>
-        <p class="lead">Search and filter a starter list of towns, peaks, and heritage sites. Photos and long-form copy are placeholders.</p>
+        <span class="eyebrow" data-i18n="dest.eyebrow">Destinations</span>
+        <h1 data-i18n="dest.h1">Places you will love.</h1>
+        <p class="lead" data-i18n="dest.lead">Search and filter towns, peaks, and heritage sites across Kosovo.</p>
       </div>
     </section>
     <section class="section">
@@ -25,15 +25,15 @@
         <div class="toolbar">
           <label class="search-field">
             <span aria-hidden="true">⌕</span>
-            <input id="dest-search" type="search" placeholder="Search destinations..." />
+            <input id="dest-search" type="search" placeholder="Search destinations..." data-i18n-placeholder="search.placeholder" />
           </label>
           <div class="pills">
-            <button class="pill is-active" type="button" data-filter="All">All</button>
-            <button class="pill" type="button" data-filter="Nature">Nature</button>
-            <button class="pill" type="button" data-filter="Cities">Cities</button>
-            <button class="pill" type="button" data-filter="History">History</button>
-            <button class="pill" type="button" data-filter="Adventure">Adventure</button>
-            <button class="pill" type="button" data-filter="Culture">Culture</button>
+            <button class="pill is-active" type="button" data-filter="All" data-i18n="dest.all">All</button>
+            <button class="pill" type="button" data-filter="Nature" data-i18n="dest.nature">Nature</button>
+            <button class="pill" type="button" data-filter="Cities" data-i18n="dest.cities">Cities</button>
+            <button class="pill" type="button" data-filter="History" data-i18n="dest.history">History</button>
+            <button class="pill" type="button" data-filter="Adventure" data-i18n="dest.adventure">Adventure</button>
+            <button class="pill" type="button" data-filter="Culture" data-i18n="dest.culture">Culture</button>
           </div>
         </div>
         <p class="count" id="dest-count">0 places found</p>

@@ -10,14 +10,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
     <script type="module" src="/src/js/app.js"></script>
   </head>
-  <body data-page="saved">
+  <body data-page="saved" data-title-key="saved.title">
     <div id="site-header"></div>
     <section class="page-hero">
       <div class="page-hero-media"><div class="ph ph-lake" data-label="Mirusha Waterfalls" data-photo="mirusha.jpg"></div></div>
       <div class="hero-copy">
-        <span class="eyebrow">Saved places</span>
-        <h1>Places you love.</h1>
-        <p class="lead">Hearts persist in this browser. Plan a trip from the list, or clear it and start again.</p>
+        <span class="eyebrow" data-i18n="saved.eyebrow">Saved places</span>
+        <h1 data-i18n="saved.h1">Places you love.</h1>
+        <p class="lead" data-i18n="saved.lead">Hearts persist in this browser. Plan a trip from the list, or clear it and start again.</p>
       </div>
     </section>
     <section class="section">
@@ -25,8 +25,8 @@
         <div class="toolbar">
           <p class="count" id="saved-count">0 places found</p>
           <div class="saved-actions">
-            <a class="btn btn-green" href="/plan.html?from=saved">Plan a trip with these</a>
-            <button class="btn btn-outline" type="button" id="clear-saved">Clear all</button>
+            <a class="btn btn-green" href="/plan.html?from=saved" data-i18n="saved.plan">Plan a trip with these</a>
+            <button class="btn btn-outline" type="button" id="clear-saved" data-i18n="saved.clear">Clear all</button>
           </div>
         </div>
         <div class="dest-grid" id="saved-grid"></div>
