@@ -31,7 +31,7 @@ export const STRINGS = {
     "credits.close": "Close photo credits",
     "credits.lead": "Photographs are stored locally and come from Wikimedia Commons under the licenses listed below.",
     "card.explore": "Explore",
-    "card.more": "Explore More →",
+    "card.more": "Explore More",
     "card.save": "Save {name}",
     "card.hidden": "Hidden Gem",
     "card.discover": "Discover →",
@@ -42,7 +42,7 @@ export const STRINGS = {
     "home.lead": "Explore landscapes, traditions, and unforgettable experiences in a small country with a big welcome.",
     "home.exploreDest": "Explore Destinations →",
     "home.discoverKosovo": "Discover Kosovo",
-    "home.scroll": "Scroll ↓",
+    "home.scroll": "Scroll",
     "home.peak": "Highest peak",
     "home.unesco": "UNESCO sites",
     "home.lakes": "Mirusha lakes",
@@ -64,7 +64,8 @@ export const STRINGS = {
     "home.themeLead": "Historic towns, alpine peaks, waterfalls and centuries of heritage, all within a few hours of each other.",
     "home.topEyebrow": "Top destinations",
     "home.topTitle": "Places you’ll never forget",
-    "home.topLead": "Drag the carousel to browse. Hearts save a place for later.",
+    "home.topLead": "Twelve unmissable destinations, from vibrant cities and UNESCO monuments to mountain wonderlands.",
+    "home.viewAll": "View all destinations →",
     "home.wildEyebrow": "Nature & adventure",
     "home.wildTitle": "Wild, untouched and waiting",
     "home.wildLead": "Canyons, glacial lakes, waterfalls and peaks: Kosovo is an adventurer’s playground.",
@@ -78,6 +79,8 @@ export const STRINGS = {
     "home.mapEyebrow": "Interactive map",
     "home.mapTitle": "Find your way around Kosovo",
     "home.mapLead": "Tap a marker to preview a place, open its guide or get directions.",
+    "home.openMap": "Open full map →",
+    "home.closeMap": "Close full map",
     "home.mapAria": "Map of Kosovo",
     "home.mapLabel": "Kosovo",
     "home.foodEyebrow": "Food & culture",
@@ -91,6 +94,7 @@ export const STRINGS = {
     "home.ctaBtn": "Start planning",
     "home.galleryEyebrow": "Gallery",
     "home.galleryTitle": "Kosovo through the lens",
+    "home.openGallery": "Open gallery →",
     "home.slide": "Slide {n}",
     "map.details": "View details →",
     "map.directions": "Directions",
@@ -282,7 +286,7 @@ export const STRINGS = {
     "credits.close": "Mbyll kreditë e fotove",
     "credits.lead": "Fotografitë ruhen lokalisht dhe vijnë nga Wikimedia Commons sipas licencave të listuara më poshtë.",
     "card.explore": "Eksploro",
-    "card.more": "Eksploro më shumë →",
+    "card.more": "Eksploro më shumë",
     "card.save": "Ruaj {name}",
     "card.hidden": "Thesar i fshehur",
     "card.discover": "Zbulo →",
@@ -293,7 +297,7 @@ export const STRINGS = {
     "home.lead": "Eksploro peizazhe, tradita dhe përvoja të paharrueshme në një vend të vogël me një mirëseardhje të madhe.",
     "home.exploreDest": "Eksploro destinacionet →",
     "home.discoverKosovo": "Zbulo Kosovën",
-    "home.scroll": "Lëviz ↓",
+    "home.scroll": "Lëviz",
     "home.peak": "Maja më e lartë",
     "home.unesco": "Vende të UNESCO-s",
     "home.lakes": "Liqenet e Mirushës",
@@ -315,7 +319,8 @@ export const STRINGS = {
     "home.themeLead": "Qytete historike, maja alpine, ujëvara dhe shekuj trashëgimie, të gjitha brenda pak orësh nga njëra-tjetra.",
     "home.topEyebrow": "Destinacionet kryesore",
     "home.topTitle": "Vende që nuk do t’i harrosh",
-    "home.topLead": "Tërhiq karuselin për të shfletuar. Zemrat ruajnë një vend për më vonë.",
+    "home.topLead": "Dymbëdhjetë destinacione të paharrueshme, nga qytetet e gjalla dhe monumentet e UNESCO-s te malet.",
+    "home.viewAll": "Shiko të gjitha destinacionet →",
     "home.wildEyebrow": "Natyra dhe aventura",
     "home.wildTitle": "E egër, e paprekur dhe në pritje",
     "home.wildLead": "Kanione, liqene akullnajore, ujëvara dhe maja: Kosova është një shesh lojërash për aventurierët.",
@@ -329,6 +334,8 @@ export const STRINGS = {
     "home.mapEyebrow": "Hartë interaktive",
     "home.mapTitle": "Gjej rrugën nëpër Kosovë",
     "home.mapLead": "Prek një shenjë për të parë një vend, për të hapur udhëzuesin ose për të marrë drejtimet.",
+    "home.openMap": "Hap hartën e plotë →",
+    "home.closeMap": "Mbyll hartën e plotë",
     "home.mapAria": "Harta e Kosovës",
     "home.mapLabel": "Kosova",
     "home.foodEyebrow": "Ushqimi dhe kultura",
@@ -342,6 +349,7 @@ export const STRINGS = {
     "home.ctaBtn": "Fillo planifikimin",
     "home.galleryEyebrow": "Galeria",
     "home.galleryTitle": "Kosova përmes objektivit",
+    "home.openGallery": "Hap galerinë →",
     "home.slide": "Fotoja {n}",
     "map.details": "Shiko detajet →",
     "map.directions": "Drejtimet",
@@ -505,16 +513,22 @@ export const STRINGS = {
   },
 };
 
+function normalizeLang(value) {
+  const raw = String(value || "").trim().toLowerCase();
+  if (raw === "sq" || raw === "al" || raw === "sqi" || raw === "alb") return "sq";
+  return "en";
+}
+
 export function getLang() {
   try {
-    return localStorage.getItem(KEY) === "sq" ? "sq" : "en";
+    return normalizeLang(localStorage.getItem(KEY));
   } catch {
     return "en";
   }
 }
 
 export function setLang(lang) {
-  const next = lang === "sq" ? "sq" : "en";
+  const next = normalizeLang(lang);
   localStorage.setItem(KEY, next);
   document.documentElement.lang = next === "sq" ? "sq" : "en";
   window.dispatchEvent(new CustomEvent("lang-changed", { detail: next }));

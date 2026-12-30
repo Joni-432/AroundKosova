@@ -1,4 +1,6 @@
 import "../css/styles.css";
+import "leaflet/dist/leaflet.css";
+import L from "leaflet";
 import {
   CONTACT,
   DESTINATIONS,
@@ -17,7 +19,7 @@ import {
 } from "./data.js";
 import { PHOTO_CREDITS } from "./credits-data.js";
 import { getSaved, toggleSaved, isSaved, clearSaved } from "./saved.js";
-import { applyDomI18n, getLang, t, tCat, tDuration, tRegion, toggleLang } from "./i18n.js";
+import { applyDomI18n, getLang, setLang, t, tCat, tDuration, tRegion } from "./i18n.js";
 import {
   adventureCopy,
   craftCopy,
@@ -48,6 +50,8 @@ const DEFAULT_INTERESTS = ["nature", "history", "food", "adventure"];
 
 let chromeBound = false;
 let heroTimer = 0;
+let homeMap = null;
+let fullMap = null;
 let destFilter = "All";
 let destBound = false;
 let cultureBound = false;
@@ -103,13 +107,12 @@ function destCard(d) {
         <span class="chip">${esc(tCat(d.category))}</span>
         <button class="heart-btn ${saved ? "is-saved" : ""}" type="button" data-save="${d.id}" aria-label="${esc(t("card.save", { name: d.name }))}">${heartSvg()}</button>
         <div class="meta-row"><span>${esc(tDuration(d.duration))}</span>${d.elevation ? `<span>${d.elevation}</span>` : ""}</div>
-        <div class="hover-overlay"><a class="btn btn-gold" href="/destination.html?id=${d.id}">${esc(t("card.explore"))}</a></div>
       </div>
       <div class="dest-body">
         <div class="region">${esc(tRegion(d.region))}</div>
         <h3>${d.name}</h3>
         <p>${esc(destCopy(d, "summary"))}</p>
-        <a class="explore-link" href="/destination.html?id=${d.id}">${esc(t("card.more"))}</a>
+        <a class="explore-link" href="/destination.html?id=${d.id}"><span>${esc(t("card.more").replace(" →", "").replace("→", "").trim())}</span><span class="explore-arrow" aria-hidden="true">→</span></a>
       </div>
     </article>`;
 }
@@ -125,6 +128,39 @@ function summaryLabel(days, places) {
   return t("plan.summary", { days, places });
 }
 
+function compassSvg() {
+  return `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2 13 13l-3.8 1.8L11 11z"/></svg>`;
+}
+
+function pinSvg() {
+  return `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>`;
+}
+
+function themeIcon(id) {
+  const icons = {
+    cities: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V9l5-3 5 3v11M14 20V7l6-3v16M8 20v-4h2v4"/></svg>`,
+    mountains: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 19 9 8l4 6 2-3 6 8H3z"/></svg>`,
+    lakes: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 14c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2M4 18c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><path d="M12 4c2 3 4 5 4 7a4 4 0 1 1-8 0c0-2 2-4 4-7z"/></svg>`,
+    monuments: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20h16M6 20V10l6-5 6 5v10M10 20v-6h4v6"/></svg>`,
+    heritage: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>`,
+    gems: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 4 9l8 12 8-12z"/><path d="M4 9h16"/></svg>`,
+  };
+  return icons[id] || icons.cities;
+}
+
+function savedBadge() {
+  const n = getSaved().length;
+  return n ? `<span class="saved-count">${n}</span>` : "";
+}
+
+function paintSavedBadge() {
+  document.querySelectorAll("[data-saved-link]").forEach((el) => {
+    el.querySelector(".saved-count")?.remove();
+    const n = getSaved().length;
+    if (n) el.insertAdjacentHTML("beforeend", `<span class="saved-count">${n}</span>`);
+  });
+}
+
 function renderHeader() {
   const mount = document.getElementById("site-header");
   if (!mount) return;
@@ -134,17 +170,21 @@ function renderHeader() {
   ).join("");
   const lang = getLang();
   mount.innerHTML = `
-    <header class="site-header" id="header">
+    <header class="site-header ${window.scrollY > 24 ? "is-solid" : ""}" id="header">
       <div class="header-inner">
-        <a class="logo" href="/"><span class="logo-mark">AK</span> AroundKosova</a>
+        <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 24 12 10l5 8 3-4 8 10H4z" fill="currentColor"/></svg></span> AroundKosova</a>
         <nav class="nav">${links}</nav>
         <div class="header-tools">
-          <button class="lang-btn" type="button" id="lang-toggle" aria-label="${esc(t("nav.language"))}">${lang === "sq" ? "AL" : "EN"}</button>
-          <a class="icon-btn" href="/saved.html" aria-label="${esc(t("nav.saved"))}">${heartSvg()}</a>
+          <a class="icon-btn saved-link" href="/saved.html" data-saved-link aria-label="${esc(t("nav.saved"))}">${heartSvg()}${savedBadge()}</a>
+          <div class="lang-switch" data-lang="${lang}" role="group" aria-label="${esc(t("nav.language"))}">
+            <span class="lang-knob" aria-hidden="true"></span>
+            <button type="button" data-set-lang="en" class="${lang === "en" ? "is-active" : ""}" aria-pressed="${lang === "en"}">EN</button>
+            <button type="button" data-set-lang="sq" class="${lang === "sq" ? "is-active" : ""}" aria-pressed="${lang === "sq"}">SQ</button>
+          </div>
           <button class="icon-btn" type="button" id="search-open" aria-label="${esc(t("nav.search"))}">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           </button>
-          <a class="btn btn-gold" href="/plan.html">${esc(t("nav.plan"))}</a>
+          <a class="btn btn-gold plan-btn" href="/plan.html">${compassSvg()} ${esc(t("nav.plan"))}</a>
           <button class="icon-btn menu-toggle" type="button" id="menu-toggle" aria-label="${esc(t("nav.menu"))}">☰</button>
         </div>
       </div>
@@ -165,7 +205,7 @@ function renderFooter() {
     <footer class="site-footer">
       <div class="wrap footer-grid">
         <div>
-          <a class="logo" href="/"><span class="logo-mark">AK</span> AroundKosova</a>
+          <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 24 12 10l5 8 3-4 8 10H4z" fill="currentColor"/></svg></span> AroundKosova</a>
           <p class="lead" style="margin-top:14px;color:rgba(255,255,255,.72)">${esc(t("footer.lead"))}</p>
         </div>
         <div>
@@ -242,6 +282,7 @@ function bindChrome() {
   onScroll();
   if (!chromeBound) {
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("saved-changed", paintSavedBadge);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         document.getElementById("credits-overlay")?.classList.remove("is-open");
@@ -256,9 +297,12 @@ function bindChrome() {
   document.getElementById("menu-toggle")?.addEventListener("click", () => {
     document.getElementById("mobile-nav")?.classList.toggle("is-open");
   });
-  document.getElementById("lang-toggle")?.addEventListener("click", () => {
-    toggleLang();
-    refreshApp();
+  document.querySelectorAll("[data-set-lang]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.setLang === getLang()) return;
+      setLang(btn.dataset.setLang);
+      refreshApp();
+    });
   });
   document.getElementById("to-top")?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
@@ -375,11 +419,12 @@ function renderHome() {
       (item) => `
       <a class="theme-card reveal is-in" href="${item.href}">
         ${ph(item.tone, themeCopy(item, "title"), "ph-zoom", item.photo)}
+        <span class="theme-ico" aria-hidden="true">${themeIcon(item.id)}</span>
+        <span class="theme-pin" aria-hidden="true">${pinSvg()}</span>
         <div class="overlay">
           <h3>${esc(themeCopy(item, "title"))}</h3>
           <p>${esc(themeCopy(item, "text"))}</p>
           <span class="discover">${esc(t("card.discover"))}</span>
-          <span class="hover-cta btn btn-gold" style="margin-top:10px;width:max-content">${esc(t("card.discoverShort"))}</span>
         </div>
       </a>`
     ).join("");
@@ -395,7 +440,7 @@ function renderHome() {
           <span class="chip" style="position:static;width:max-content;margin-bottom:8px">${esc(t("card.hidden"))}</span>
           <h3>${g.title}</h3>
           <p>${esc(gemCopy(g, "text"))}</p>
-          <span class="hover-cta btn btn-gold" style="width:max-content">${esc(t("card.explore"))}</span>
+          <span class="discover">${esc(t("card.explore"))} →</span>
         </div>
       </a>`
     ).join("");
@@ -427,25 +472,37 @@ function renderHome() {
   enableDrag(gallery);
 }
 
+const HERO_SLIDES = [
+  { tone: "forest", label: "Rugova Canyon, Peja", photo: "rugova.jpg" },
+  { tone: "lake", label: "Leqinat Lake, Rugova", photo: "leqinat-2.jpg" },
+  { tone: "stone", label: "Old Stone Bridge, Prizren", photo: "prizren-bridge.jpg" },
+  { tone: "snow", label: "Sharr Mountains National Park", photo: "sharr.jpg" },
+];
+
 function setupHero() {
-  const slides = [
-    { tone: "forest", label: "Rugova Canyon", photo: "rugova.jpg" },
-    { tone: "lake", label: "Leqinat Lake", photo: "leqinat-2.jpg" },
-    { tone: "snow", label: "Sharr Mountains", photo: "sharr.jpg" },
-  ];
   const media = document.getElementById("hero-media");
-  const dots = document.getElementById("hero-dots");
-  if (!media || !dots) return;
+  const bars = document.getElementById("hero-dots");
+  const caption = document.getElementById("hero-caption");
+  if (!media || !bars) return;
   let i = Number(media.dataset.slide || 0);
+  if (media.dataset.ready !== "1") {
+    media.innerHTML = HERO_SLIDES.map(
+      (slide, idx) => `<div class="hero-slide ${idx === i ? "is-active" : ""}">${ph(slide.tone, slide.label, "", slide.photo)}</div>`
+    ).join("");
+    media.dataset.ready = "1";
+  }
   const paint = () => {
     media.dataset.slide = String(i);
-    media.innerHTML = ph(slides[i].tone, slides[i].label, "", slides[i].photo);
-    dots.innerHTML = slides.map((_, idx) => `<button type="button" class="${idx === i ? "is-active" : ""}" data-dot="${idx}" aria-label="${esc(t("home.slide", { n: idx + 1 }))}"></button>`).join("");
+    media.querySelectorAll(".hero-slide").forEach((el, idx) => el.classList.toggle("is-active", idx === i));
+    bars.innerHTML = HERO_SLIDES.map(
+      (_, idx) => `<button type="button" class="${idx === i ? "is-active" : ""}" data-dot="${idx}" aria-label="${esc(t("home.slide", { n: idx + 1 }))}"></button>`
+    ).join("");
+    if (caption) caption.textContent = HERO_SLIDES[i].label;
   };
   paint();
-  if (dots.dataset.bound !== "1") {
-    dots.dataset.bound = "1";
-    dots.addEventListener("click", (e) => {
+  if (bars.dataset.bound !== "1") {
+    bars.dataset.bound = "1";
+    bars.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-dot]");
       if (!btn) return;
       i = Number(btn.dataset.dot);
@@ -454,79 +511,120 @@ function setupHero() {
   }
   if (!heroTimer) {
     heroTimer = window.setInterval(() => {
-      i = (Number(media.dataset.slide || 0) + 1) % slides.length;
+      i = (Number(media.dataset.slide || 0) + 1) % HERO_SLIDES.length;
       paint();
-    }, 7000);
+    }, 6500);
   }
 }
 
-function setupMap() {
-  const svg = document.getElementById("kosovo-map");
-  const popup = document.getElementById("map-popup");
-  if (!svg || !popup) return;
-  const pins = DESTINATIONS.slice(0, 12);
-  const pinSpots = {
-    rugova: [270, 155],
-    peja: [300, 195],
-    gjeravica: [250, 230],
-    decani: [285, 250],
-    gjakova: [275, 310],
-    mirusha: [340, 275],
-    prizren: [320, 360],
-    prevalla: [370, 385],
-    brezovica: [430, 370],
-    gadime: [430, 290],
-    prishtina: [455, 225],
-    "novo-brdo": [510, 250],
-  };
-  const project = (id, lat, lng) => {
-    if (pinSpots[id]) return pinSpots[id];
-    const x = ((lng - 20.0) / 1.55) * 280 + 220;
-    const y = ((43.05 - lat) / 1.05) * 240 + 140;
-    return [x, y];
-  };
-  svg.innerHTML = `
-    <rect width="720" height="520" fill="#d5e4c4"/>
-    <path d="M210 70 C280 40, 390 50, 470 90 C560 130, 610 190, 590 270 C575 340, 520 400, 430 440 C340 478, 250 460, 190 400 C130 340, 110 250, 140 170 C160 110, 180 90, 210 70 Z" fill="#b7cf9a" stroke="#7ea36a" stroke-width="3"/>
-    <text x="360" y="500" text-anchor="middle" fill="#5d7a4c" font-size="16" font-family="Inter, sans-serif">${esc(t("home.mapLabel"))}</text>
-    ${pins
-      .map((d) => {
-        const [x, y] = project(d.id, d.lat, d.lng);
-        const color = d.category === "Nature" || d.category === "Adventure" ? "#1f6b4a" : "#c9a45c";
-        return `<g class="map-pin" data-id="${d.id}" transform="translate(${x} ${y})">
-          <circle r="9" fill="${color}" stroke="white" stroke-width="2"/>
-        </g>`;
-      })
-      .join("")}`;
+function pinColor(category) {
+  if (category === "Nature" || category === "Adventure") return "#1f7a4d";
+  if (category === "History" || category === "Culture") return "#d4a017";
+  return "#2f9e6b";
+}
 
-  const open = (id, x, y) => {
-    const d = getDestination(id);
-    if (!d) return;
-    popup.classList.add("is-open");
-    const shell = svg.closest(".map-shell");
-    const maxLeft = Math.max(16, (shell?.clientWidth || 720) - 336);
-    const maxTop = Math.max(16, (shell?.clientHeight || 520) - 280);
-    popup.style.left = `${Math.min(Math.max(x - 40, 16), maxLeft)}px`;
-    popup.style.top = `${Math.min(Math.max(y - 40, 16), maxTop)}px`;
-    popup.innerHTML = `
+function teardropIcon(color) {
+  return L.divIcon({
+    className: "map-teardrop",
+    html: `<span class="map-teardrop-pin" style="--pin:${color}"></span>`,
+    iconSize: [28, 40],
+    iconAnchor: [14, 40],
+    popupAnchor: [0, -36],
+  });
+}
+
+function popupHtml(d) {
+  return `
+    <div class="place-popup-card">
       ${ph(d.tone, d.name, "", d.photo)}
       <div class="body">
-        <div class="region">${esc(tCat(d.category))}</div>
-        <h3>${d.name}</h3>
+        <span class="chip">${esc(tCat(d.category))}</span>
+        <h3>${esc(d.name)}</h3>
         <p>${esc(destCopy(d, "summary"))}</p>
         <div class="popup-actions">
           <a class="btn btn-green" href="/destination.html?id=${d.id}">${esc(t("map.details"))}</a>
           <a class="btn btn-outline" href="${mapsUrl(d)}" target="_blank" rel="noreferrer">${esc(t("map.directions"))}</a>
         </div>
-      </div>`;
-  };
+      </div>
+    </div>`;
+}
 
-  svg.querySelectorAll(".map-pin").forEach((pin) => {
-    pin.addEventListener("click", (e) => {
-      const rect = svg.getBoundingClientRect();
-      open(pin.dataset.id, e.clientX - rect.left, e.clientY - rect.top);
+function addTerrainLayer(map) {
+  L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+    maxZoom: 17,
+    attribution: '© <a href="https://opentopomap.org">OpenTopoMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(map);
+}
+
+function fillMap(map) {
+  DESTINATIONS.forEach((d) => {
+    const marker = L.marker([d.lat, d.lng], { icon: teardropIcon(pinColor(d.category)), title: d.name }).addTo(map);
+    marker.bindPopup(popupHtml(d), {
+      className: "place-popup",
+      maxWidth: 280,
+      minWidth: 240,
+      closeButton: true,
+      autoClose: true,
+      closeOnClick: true,
     });
   });
+}
+
+function createKosovoMap(el, { zoom = 8 } = {}) {
+  const map = L.map(el, {
+    scrollWheelZoom: false,
+    zoomControl: true,
+    attributionControl: true,
+  }).setView([42.58, 20.9], zoom);
+  addTerrainLayer(map);
+  fillMap(map);
+  map.on("focus", () => map.scrollWheelZoom.enable());
+  map.on("mouseout", () => map.scrollWheelZoom.disable());
+  return map;
+}
+
+function destroyMap(map) {
+  if (!map) return null;
+  map.remove();
+  return null;
+}
+
+function setupMap() {
+  const el = document.getElementById("kosovo-map");
+  if (!el) return;
+  homeMap = destroyMap(homeMap);
+  el.innerHTML = "";
+  homeMap = createKosovoMap(el, { zoom: 9 });
+  window.setTimeout(() => homeMap?.invalidateSize(), 80);
+
+  const expand = document.getElementById("map-expand");
+  const overlay = document.getElementById("map-overlay");
+  const fullEl = document.getElementById("kosovo-map-full");
+  const closeBtn = document.getElementById("map-close");
+  if (expand && overlay && fullEl && expand.dataset.bound !== "1") {
+    expand.dataset.bound = "1";
+    const closeFull = () => {
+      overlay.hidden = true;
+      overlay.classList.remove("is-open");
+      fullMap = destroyMap(fullMap);
+    };
+    expand.addEventListener("click", () => {
+      homeMap?.closePopup();
+      overlay.hidden = false;
+      overlay.classList.add("is-open");
+      fullMap = destroyMap(fullMap);
+      fullEl.innerHTML = "";
+      fullMap = createKosovoMap(fullEl, { zoom: 9 });
+      window.setTimeout(() => fullMap?.invalidateSize(), 80);
+    });
+    closeBtn?.addEventListener("click", closeFull);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeFull();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && overlay.classList.contains("is-open")) closeFull();
+    });
+  }
 }
 
 function applyDestinations() {
