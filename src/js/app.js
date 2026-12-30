@@ -136,6 +136,10 @@ function pinSvg() {
   return `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>`;
 }
 
+function gemSvg() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 9l8 12 8-12z"/><path d="M4 9h16"/></svg>`;
+}
+
 function themeIcon(id) {
   const icons = {
     cities: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V9l5-3 5 3v11M14 20V7l6-3v16M8 20v-4h2v4"/></svg>`,
@@ -457,10 +461,9 @@ function renderHome() {
       <a class="gem-card reveal is-in" href="/destination.html?id=${g.id}">
         ${ph(g.tone, g.title, "ph-zoom", g.photo)}
         <div class="overlay">
-          <span class="chip" style="position:static;width:max-content;margin-bottom:8px">${esc(t("card.hidden"))}</span>
-          <h3>${g.title}</h3>
+          <span class="gem-pill">${gemSvg()}${esc(t("card.hiddenGems"))}</span>
+          <h3>${esc(g.title)}</h3>
           <p>${esc(gemCopy(g, "text"))}</p>
-          <span class="discover">${esc(t("card.explore"))} →</span>
         </div>
       </a>`
     ).join("");
