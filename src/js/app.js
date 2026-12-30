@@ -161,6 +161,25 @@ function paintSavedBadge() {
   });
 }
 
+function placeLangKnob() {
+  const sw = document.querySelector(".lang-switch");
+  const knob = sw?.querySelector(".lang-knob");
+  const active = sw?.querySelector("button.is-active");
+  if (!sw || !knob || !active) return;
+  const size = 28;
+  knob.style.width = `${size}px`;
+  knob.style.height = `${size}px`;
+  const left = active.offsetLeft + (active.offsetWidth - size) / 2;
+  const top = active.offsetTop + (active.offsetHeight - size) / 2;
+  knob.style.transform = `translate(${left}px, ${top}px)`;
+}
+
+if (!window.__akLangKnobBound) {
+  window.__akLangKnobBound = true;
+  window.addEventListener("resize", placeLangKnob);
+  document.fonts?.ready?.then(placeLangKnob);
+}
+
 function renderHeader() {
   const mount = document.getElementById("site-header");
   if (!mount) return;
@@ -196,6 +215,7 @@ function renderHeader() {
         <div class="search-results" id="search-results"></div>
       </div>
     </div>`;
+  placeLangKnob();
 }
 
 function renderFooter() {
@@ -489,6 +509,9 @@ function setupHero() {
     media.innerHTML = HERO_SLIDES.map(
       (slide, idx) => `<div class="hero-slide ${idx === i ? "is-active" : ""}">${ph(slide.tone, slide.label, "", slide.photo)}</div>`
     ).join("");
+    media.querySelectorAll("img").forEach((img) => {
+      img.loading = "eager";
+    });
     media.dataset.ready = "1";
   }
   const paint = () => {
@@ -513,7 +536,7 @@ function setupHero() {
     heroTimer = window.setInterval(() => {
       i = (Number(media.dataset.slide || 0) + 1) % HERO_SLIDES.length;
       paint();
-    }, 6500);
+    }, 7000);
   }
 }
 
