@@ -469,6 +469,24 @@ p {
 .ph-food { background: linear-gradient(160deg, #a56a3a, #5a3218 70%); }
 .ph-gold { background: linear-gradient(160deg, #b08948, #5c431c 70%); }
 
+.ph-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.ph.has-img::after {
+  display: none;
+}
+
+.ph.has-img::before {
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(8, 16, 12, 0.04), rgba(8, 16, 12, 0.22));
+}
+
 .ph-zoom {
   transition: transform 0.6s ease;
 }
@@ -477,6 +495,23 @@ p {
 .theme-card:hover .ph-zoom,
 .gem-card:hover .ph-zoom {
   transform: scale(1.08);
+}
+
+.card:hover .ph-zoom .ph-img,
+.theme-card:hover .ph-zoom .ph-img,
+.gem-card:hover .ph-zoom .ph-img,
+.dest-card:hover .ph-zoom .ph-img,
+.food-card:hover .ph-zoom .ph-img,
+.trad-card:hover .ph-zoom .ph-img {
+  transform: scale(1.08);
+}
+
+.ph-img {
+  transition: transform 0.6s ease;
+}
+
+.detail-photo {
+  min-height: 360px;
 }
 
 /* Intro */
@@ -1626,6 +1661,72 @@ input[type="range"] {
   padding-top: 18px;
   color: rgba(255, 255, 255, 0.7);
   font-size: 0.88rem;
+}
+
+.credits-link {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.credits-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 16, 12, 0.62);
+  z-index: 80;
+  display: none;
+  place-items: center;
+  padding: 24px;
+}
+
+.credits-overlay.is-open {
+  display: grid;
+}
+
+.credits-dialog {
+  width: min(760px, 100%);
+  max-height: min(82vh, 820px);
+  overflow: auto;
+  background: var(--paper);
+  color: var(--charcoal);
+  border-radius: 24px;
+  padding: 22px 22px 18px;
+  box-shadow: var(--shadow);
+}
+
+.credits-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.credits-head h2 {
+  margin: 0;
+}
+
+.credits-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  gap: 12px;
+}
+
+.credits-list li {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.credits-list a {
+  color: var(--green);
 }
 
 .to-top {

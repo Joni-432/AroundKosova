@@ -15,6 +15,7 @@ import {
   getDestination,
   mapsUrl,
 } from "./data.js";
+import { PHOTO_CREDITS } from "./credits-data.js";
 import { getSaved, toggleSaved, isSaved, clearSaved } from "./saved.js";
 
 const page = document.body.dataset.page || "home";
@@ -29,8 +30,38 @@ const NAV = [
   ["contact", "/contact.html", "Contact"],
 ];
 
-function ph(tone, label, extra = "") {
-  return `<div class="ph ph-${tone} ${extra}" data-label="${label}"></div>`;
+function esc(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function photoUrl(file) {
+  if (!file) return "";
+  return file.startsWith("/") ? file : `/photos/${file}`;
+}
+
+function ph(tone, label, extra = "", photo = "") {
+  const src = photoUrl(photo);
+  const img = src ? `<img src="${src}" alt="${esc(label)}" loading="lazy" class="ph-img" />` : "";
+  return `<div class="ph ph-${tone} ${src ? "has-img" : ""} ${extra}" data-label="${esc(label)}">${img}</div>`;
+}
+
+function paintStaticPhotos() {
+  document.querySelectorAll(".ph[data-photo]").forEach((el) => {
+    const src = photoUrl(el.dataset.photo);
+    if (!src) return;
+    el.classList.add("has-img");
+    if (el.querySelector(".ph-img")) return;
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = el.dataset.label || "";
+    img.loading = "lazy";
+    img.className = "ph-img";
+    el.prepend(img);
+  });
 }
 
 function heartSvg() {
@@ -42,7 +73,7 @@ function destCard(d) {
   return `
     <article class="dest-card" data-id="${d.id}" data-category="${d.category}" data-tags="${d.tags.join(",")}" data-name="${d.name.toLowerCase()}">
       <div class="dest-media">
-        ${ph(d.tone, d.name, "ph-zoom")}
+        ${ph(d.tone, d.name, "ph-zoom", d.photo)}
         <span class="chip">${d.category}</span>
         <button class="heart-btn ${saved ? "is-saved" : ""}" type="button" data-save="${d.id}" aria-label="Save ${d.name}">${heartSvg()}</button>
         <div class="meta-row"><span>${d.duration}</span>${d.elevation ? `<span>${d.elevation}</span>` : ""}</div>
@@ -130,9 +161,29 @@ function renderFooter() {
       </div>
       <div class="wrap footer-bottom">
         <span>© 2026 AroundKosova. All rights reserved.</span>
-        <span>Photo credits placeholder</span>
+        <button class="credits-link" type="button" id="credits-open">Photo credits</button>
       </div>
     </footer>
+    <div class="credits-overlay" id="credits-overlay" hidden>
+      <div class="credits-dialog" role="dialog" aria-modal="true" aria-labelledby="credits-title">
+        <div class="credits-head">
+          <h2 id="credits-title">Photo credits</h2>
+          <button class="icon-btn" type="button" id="credits-close" aria-label="Close photo credits">×</button>
+        </div>
+        <p class="lead">Photographs are stored locally and come from Wikimedia Commons under the licenses listed below.</p>
+        <ul class="credits-list">
+          ${PHOTO_CREDITS.map(
+            (c) => `<li>
+              <strong>${esc(c.file)}</strong>
+              <span>${esc(c.artist)} · ${esc(c.license)}</span>
+              <span>${esc(c.title)}</span>
+              <a href="${esc(c.page)}" target="_blank" rel="noreferrer">Wikimedia Commons</a>
+              ${c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noreferrer">${esc(c.license)}</a>` : ""}
+            </li>`
+          ).join("")}
+        </ul>
+      </div>
+    </div>
     <button class="to-top" type="button" id="to-top" aria-label="Back to top">↑</button>`;
 }
 
@@ -169,6 +220,27 @@ function bindChrome() {
     results.innerHTML = hits.map((d) => `<a href="/destination.html?id=${d.id}">${d.name} · ${d.region}</a>`).join("") || "<p>No matches.</p>";
   });
   input?.dispatchEvent(new Event("input"));
+
+  const creditsOverlay = document.getElementById("credits-overlay");
+  const openCredits = () => {
+    if (!creditsOverlay) return;
+    creditsOverlay.hidden = false;
+    creditsOverlay.classList.add("is-open");
+    document.getElementById("credits-close")?.focus();
+  };
+  const closeCredits = () => {
+    if (!creditsOverlay) return;
+    creditsOverlay.classList.remove("is-open");
+    creditsOverlay.hidden = true;
+  };
+  document.getElementById("credits-open")?.addEventListener("click", openCredits);
+  document.getElementById("credits-close")?.addEventListener("click", closeCredits);
+  creditsOverlay?.addEventListener("click", (e) => {
+    if (e.target === creditsOverlay) closeCredits();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeCredits();
+  });
 }
 
 function bindSaves(root = document) {
@@ -249,7 +321,7 @@ function renderHome() {
     themes.innerHTML = THEMES.map(
       (t) => `
       <a class="theme-card reveal" href="${t.href}">
-        ${ph(t.tone, t.title, "ph-zoom")}
+        ${ph(t.tone, t.title, "ph-zoom", t.photo)}
         <div class="overlay">
           <h3>${t.title}</h3>
           <p>${t.text}</p>
@@ -265,7 +337,7 @@ function renderHome() {
     gems.innerHTML = GEMS.map(
       (g) => `
       <a class="gem-card reveal" href="/destination.html?id=${g.id}">
-        ${ph(g.tone, g.title, "ph-zoom")}
+        ${ph(g.tone, g.title, "ph-zoom", g.photo)}
         <div class="overlay">
           <span class="chip" style="position:static;width:max-content;margin-bottom:8px">Hidden Gem</span>
           <h3>${g.title}</h3>
@@ -282,7 +354,7 @@ function renderHome() {
       .map(
         (f) => `
       <article class="food-card reveal">
-        ${ph(f.tone, f.name, "ph-zoom")}
+        ${ph(f.tone, f.name, "ph-zoom", f.photo)}
         <div class="body">
           <div class="region">${f.kicker}</div>
           <h3>${f.name}</h3>
@@ -294,7 +366,7 @@ function renderHome() {
   }
 
   const gallery = document.getElementById("gallery-track");
-  if (gallery) gallery.innerHTML = GALLERY.map((g) => ph(g.tone, g.label)).join("");
+  if (gallery) gallery.innerHTML = GALLERY.map((g) => ph(g.tone, g.label, "", g.photo)).join("");
 
   setupHero();
   setupMap();
@@ -304,16 +376,16 @@ function renderHome() {
 
 function setupHero() {
   const slides = [
-    { tone: "forest", label: "Placeholder photo · Rugova Canyon" },
-    { tone: "lake", label: "Placeholder photo · mountain lake" },
-    { tone: "snow", label: "Placeholder photo · Sharr Mountains" },
+    { tone: "forest", label: "Rugova Canyon", photo: "rugova.jpg" },
+    { tone: "lake", label: "Leqinat Lake", photo: "leqinat-2.jpg" },
+    { tone: "snow", label: "Sharr Mountains", photo: "sharr.jpg" },
   ];
   const media = document.getElementById("hero-media");
   const dots = document.getElementById("hero-dots");
   if (!media || !dots) return;
   let i = 0;
   const paint = () => {
-    media.innerHTML = ph(slides[i].tone, slides[i].label);
+    media.innerHTML = ph(slides[i].tone, slides[i].label, "", slides[i].photo);
     dots.innerHTML = slides.map((_, idx) => `<button type="button" class="${idx === i ? "is-active" : ""}" data-dot="${idx}" aria-label="Slide ${idx + 1}"></button>`).join("");
   };
   paint();
@@ -378,7 +450,7 @@ function setupMap() {
     popup.style.left = `${Math.min(Math.max(x - 40, 16), maxLeft)}px`;
     popup.style.top = `${Math.min(Math.max(y - 40, 16), maxTop)}px`;
     popup.innerHTML = `
-      ${ph(d.tone, d.name)}
+      ${ph(d.tone, d.name, "", d.photo)}
       <div class="body">
         <div class="region">${d.category}</div>
         <h3>${d.name}</h3>
@@ -437,7 +509,7 @@ function renderDestination() {
   document.title = `${d.name} · AroundKosova`;
   root.innerHTML = `
     <section class="page-hero">
-      <div class="page-hero-media">${ph(d.tone, d.name)}</div>
+      <div class="page-hero-media">${ph(d.tone, d.name, "", d.photo)}</div>
       <div class="hero-copy">
         <span class="eyebrow">${d.region}</span>
         <h1>${d.name}</h1>
@@ -457,7 +529,7 @@ function renderDestination() {
             <a class="btn btn-gold" href="/plan.html">Plan a trip</a>
           </div>
         </div>
-        <div class="ph ph-${d.tone}" data-label="${d.name} placeholder" style="min-height:360px"></div>
+        ${ph(d.tone, d.name, "detail-photo", d.photo2 || d.photo)}
       </div>
     </section>`;
   bindSaves(root);
@@ -470,9 +542,9 @@ function renderNature() {
       (f, i) => `
       <article class="feature-row ${i % 2 ? "reverse" : ""} reveal">
         <div class="collage">
-          <div class="ph ph-${f.tones[0]} main" data-label="${f.title}"></div>
-          <div class="ph ph-${f.tones[1]}" data-label="Placeholder"></div>
-          <div class="ph ph-${f.tones[2]}" data-label="Placeholder"></div>
+          ${ph(f.tones[0], f.title, "main", f.photos?.[0])}
+          ${ph(f.tones[1], `${f.title} detail`, "", f.photos?.[1])}
+          ${ph(f.tones[2], `${f.title} landscape`, "", f.photos?.[2])}
         </div>
         <div>
           <div class="num">${f.num}</div>
@@ -497,13 +569,13 @@ function renderCulture() {
   const trad = document.getElementById("trad-grid");
   if (trad) {
     trad.innerHTML = TRADITIONS.map(
-      (t) => `<article class="trad-card reveal">${ph(t.tone, t.title, "ph-zoom")}<div class="overlay"><span class="eyebrow">${t.kicker}</span><h3>${t.title}</h3><p>${t.text}</p></div></article>`
+      (t) => `<article class="trad-card reveal">${ph(t.tone, t.title, "ph-zoom", t.photo)}<div class="overlay"><span class="eyebrow">${t.kicker}</span><h3>${t.title}</h3><p>${t.text}</p></div></article>`
     ).join("");
   }
   const land = document.getElementById("land-grid");
   if (land) {
     land.innerHTML = LANDMARKS.map(
-      (l) => `<article class="land-card reveal">${ph(l.tone, l.name)}<div class="body"><div class="region">${l.place}</div><h3>${l.name}</h3><p>${l.text}</p></div></article>`
+      (l) => `<article class="land-card reveal">${ph(l.tone, l.name, "", l.photo)}<div class="body"><div class="region">${l.place}</div><h3>${l.name}</h3><p>${l.text}</p></div></article>`
     ).join("");
   }
   const list = document.getElementById("fest-list");
@@ -511,17 +583,25 @@ function renderCulture() {
     list.innerHTML = FESTIVALS.map(
       (f, i) => `<button class="fest-item ${i === 0 ? "is-active" : ""}" type="button" data-fest="${i}"><strong>${f.name}</strong><span>${f.when}</span><p>${f.text}</p></button>`
     ).join("");
+    const festPhoto = document.getElementById("fest-photo");
+    const paintFest = (index) => {
+      const fest = FESTIVALS[index];
+      if (!festPhoto || !fest) return;
+      festPhoto.innerHTML = ph("dusk", fest.name, "", fest.photo);
+    };
+    paintFest(0);
     list.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-fest]");
       if (!btn) return;
       list.querySelectorAll(".fest-item").forEach((el) => el.classList.remove("is-active"));
       btn.classList.add("is-active");
+      paintFest(Number(btn.dataset.fest));
     });
   }
   const crafts = document.getElementById("craft-grid");
   if (crafts) {
     crafts.innerHTML = CRAFTS.map(
-      (c) => `<article class="food-card reveal">${ph(c.tone, c.name)}<div class="body"><div class="region">${c.place}</div><h3>${c.name}</h3><p>${c.text}</p></div></article>`
+      (c) => `<article class="food-card reveal">${ph(c.tone, c.name, "", c.photo)}<div class="body"><div class="region">${c.place}</div><h3>${c.name}</h3><p>${c.text}</p></div></article>`
     ).join("");
   }
 }
@@ -531,11 +611,11 @@ function renderFood() {
   const grid = document.getElementById("food-grid");
   const flija = FOODS[0];
   if (feature) {
-    feature.innerHTML = `${ph(flija.tone, flija.name)}<div class="body"><span class="eyebrow green">${flija.kicker}</span><h2>${flija.name}</h2><p class="lead">${flija.text} Placeholder copy continues: families still gather to bake it for celebrations.</p></div>`;
+    feature.innerHTML = `${ph(flija.tone, flija.name, "", flija.photo)}<div class="body"><span class="eyebrow green">${flija.kicker}</span><h2>${flija.name}</h2><p class="lead">${flija.text} Placeholder copy continues: families still gather to bake it for celebrations.</p></div>`;
   }
   if (grid) {
     grid.innerHTML = FOODS.slice(1)
-      .map((f) => `<article class="food-card reveal">${ph(f.tone, f.name)}<div class="body"><div class="region">${f.kicker}</div><h3>${f.name}</h3><p>${f.text}</p></div></article>`)
+      .map((f) => `<article class="food-card reveal">${ph(f.tone, f.name, "", f.photo)}<div class="body"><div class="region">${f.kicker}</div><h3>${f.name}</h3><p>${f.text}</p></div></article>`)
       .join("");
   }
 }
@@ -569,9 +649,9 @@ function pickSuggestions(interests, selected, days) {
     const c = pool[(day + 1) % pool.length];
     slots.push({
       day,
-      morning: { title: a.name, text: `Morning: ${a.summary}`, tone: a.tone, label: a.name },
-      afternoon: { title: b.name, text: `Afternoon: ${b.detail}`, tone: b.tone, label: b.name },
-      evening: { title: c.name, text: `Evening: dinner and a slow walk around ${c.name}.`, tone: c.tone, label: c.name },
+      morning: { title: a.name, text: `Morning: ${a.summary}`, tone: a.tone, label: a.name, photo: a.photo },
+      afternoon: { title: b.name, text: `Afternoon: ${b.detail}`, tone: b.tone, label: b.name, photo: b.photo },
+      evening: { title: c.name, text: `Evening: dinner and a slow walk around ${c.name}.`, tone: c.tone, label: c.name, photo: c.photo },
     });
   }
   return slots;
@@ -593,7 +673,7 @@ function renderPlanner() {
   const itinerary = document.getElementById("itinerary");
 
   pickGrid.innerHTML = DESTINATIONS.map(
-    (d) => `<button class="pick ${selected.has(d.id) ? "is-on" : ""}" type="button" data-pick="${d.id}">${ph(d.tone, d.name)}<span><strong>${d.name}</strong><br><small>${d.category}</small></span></button>`
+    (d) => `<button class="pick ${selected.has(d.id) ? "is-on" : ""}" type="button" data-pick="${d.id}">${ph(d.tone, d.name, "", d.photo)}<span><strong>${d.name}</strong><br><small>${d.category}</small></span></button>`
   ).join("");
 
   const refresh = () => {
@@ -658,7 +738,7 @@ function renderPlanner() {
             ${["morning", "afternoon", "evening"]
               .map((slot) => {
                 const s = d[slot];
-                return `<div class="slot">${ph(s.tone, s.label)}<div><div class="region">${slot}</div><h4>${s.title}</h4><p>${s.text}</p></div></div>`;
+                return `<div class="slot">${ph(s.tone, s.label, "", s.photo)}<div><div class="region">${slot}</div><h4>${s.title}</h4><p>${s.text}</p></div></div>`;
               })
               .join("")}
           </div>
@@ -683,6 +763,7 @@ function renderPlanner() {
 
 renderHeader();
 renderFooter();
+paintStaticPhotos();
 bindChrome();
 bindSaves();
 reveal();
