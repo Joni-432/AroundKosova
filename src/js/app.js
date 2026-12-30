@@ -166,9 +166,12 @@ function placeLangKnob() {
   const knob = sw?.querySelector(".lang-knob");
   const active = sw?.querySelector("button.is-active");
   if (!sw || !knob || !active) return;
-  knob.style.width = `${active.offsetWidth}px`;
-  knob.style.height = `${active.offsetHeight}px`;
-  knob.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+  const size = 28;
+  knob.style.width = `${size}px`;
+  knob.style.height = `${size}px`;
+  const left = active.offsetLeft + (active.offsetWidth - size) / 2;
+  const top = active.offsetTop + (active.offsetHeight - size) / 2;
+  knob.style.transform = `translate(${left}px, ${top}px)`;
 }
 
 if (!window.__akLangKnobBound) {
