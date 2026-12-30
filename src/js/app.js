@@ -50,6 +50,8 @@ const DEFAULT_INTERESTS = ["nature", "history", "food", "adventure"];
 
 let chromeBound = false;
 let heroTimer = 0;
+let heroFadeTimer = 0;
+let heroPreloaded = false;
 let homeMap = null;
 let fullMap = null;
 let destFilter = "All";
@@ -95,7 +97,7 @@ function paintStaticPhotos() {
 }
 
 function heartSvg() {
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-9.2-8.2C1 8.8 2.6 5.5 6 5.5c1.8 0 3.2 1 4 2.2.8-1.2 2.2-2.2 4-2.2 3.4 0 5 3.3 3.2 6.3C19 15.6 12 20 12 20z"/></svg>`;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.35 10.62 19.1C6.48 15.38 3.75 12.9 3.75 9.78 3.75 7.22 5.72 5.3 8.22 5.3c1.48 0 2.9.7 3.78 1.8.88-1.1 2.3-1.8 3.78-1.8 2.5 0 4.47 1.92 4.47 4.48 0 3.12-2.73 5.6-6.87 9.32L12 20.35z"/></svg>`;
 }
 
 function destCard(d) {
@@ -502,43 +504,107 @@ const HERO_SLIDES = [
   { tone: "snow", label: "Sharr Mountains National Park", photo: "sharr.jpg" },
 ];
 
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function preloadHeroImages() {
+  if (heroPreloaded) return;
+  heroPreloaded = true;
+  HERO_SLIDES.forEach((slide) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = photoUrl(slide.photo);
+  });
+}
+
+function freezeHeroKen(slide) {
+  const img = slide?.querySelector(".ph-img");
+  if (!img) return;
+  const transform = getComputedStyle(img).transform;
+  img.style.animation = "none";
+  img.style.transform = !transform || transform === "none" ? "scale(1.04)" : transform;
+}
+
+function resetHeroKen(slide) {
+  const img = slide?.querySelector(".ph-img");
+  if (!img) return;
+  img.style.animation = "";
+  img.style.transform = "";
+}
+
 function setupHero() {
   const media = document.getElementById("hero-media");
   const bars = document.getElementById("hero-dots");
   const caption = document.getElementById("hero-caption");
   if (!media || !bars) return;
+  preloadHeroImages();
   let i = Number(media.dataset.slide || 0);
   if (media.dataset.ready !== "1") {
     media.innerHTML = HERO_SLIDES.map(
       (slide, idx) => `<div class="hero-slide ${idx === i ? "is-active" : ""}">${ph(slide.tone, slide.label, "", slide.photo)}</div>`
     ).join("");
-    media.querySelectorAll("img").forEach((img) => {
+    media.querySelectorAll("img").forEach((img, idx) => {
       img.loading = "eager";
+      if (idx === i) img.fetchPriority = "high";
     });
     media.dataset.ready = "1";
   }
-  const paint = () => {
-    media.dataset.slide = String(i);
-    media.querySelectorAll(".hero-slide").forEach((el, idx) => el.classList.toggle("is-active", idx === i));
+  const paintChrome = () => {
     bars.innerHTML = HERO_SLIDES.map(
       (_, idx) => `<button type="button" class="${idx === i ? "is-active" : ""}" data-dot="${idx}" aria-label="${esc(t("home.slide", { n: idx + 1 }))}"></button>`
     ).join("");
     if (caption) caption.textContent = HERO_SLIDES[i].label;
   };
-  paint();
+  const showSlide = (next, animate) => {
+    const slides = [...media.querySelectorAll(".hero-slide")];
+    const prev = slides.findIndex((el) => el.classList.contains("is-active"));
+    i = next;
+    media.dataset.slide = String(i);
+    paintChrome();
+    if (prev === i || prev < 0 || !animate || prefersReducedMotion()) {
+      window.clearTimeout(heroFadeTimer);
+      slides.forEach((el, idx) => {
+        el.classList.toggle("is-active", idx === i);
+        el.classList.remove("is-leaving");
+        if (idx !== i) resetHeroKen(el);
+      });
+      return;
+    }
+    const outgoing = slides[prev];
+    const incoming = slides[i];
+    window.clearTimeout(heroFadeTimer);
+    slides.forEach((el) => {
+      if (el !== outgoing && el !== incoming) {
+        el.classList.remove("is-active", "is-leaving");
+        resetHeroKen(el);
+      }
+    });
+    freezeHeroKen(outgoing);
+    outgoing.classList.remove("is-active");
+    outgoing.classList.add("is-leaving");
+    resetHeroKen(incoming);
+    incoming.classList.add("is-active");
+    heroFadeTimer = window.setTimeout(() => {
+      outgoing.classList.remove("is-leaving");
+      resetHeroKen(outgoing);
+    }, 1600);
+  };
+  showSlide(i, false);
   if (bars.dataset.bound !== "1") {
     bars.dataset.bound = "1";
     bars.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-dot]");
       if (!btn) return;
-      i = Number(btn.dataset.dot);
-      paint();
+      const next = Number(btn.dataset.dot);
+      if (next === Number(media.dataset.slide || 0)) return;
+      showSlide(next, true);
     });
   }
   if (!heroTimer) {
     heroTimer = window.setInterval(() => {
-      i = (Number(media.dataset.slide || 0) + 1) % HERO_SLIDES.length;
-      paint();
+      const next = (Number(media.dataset.slide || 0) + 1) % HERO_SLIDES.length;
+      showSlide(next, true);
     }, 7000);
   }
 }

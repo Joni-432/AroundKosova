@@ -360,6 +360,7 @@ p {
 .heart-btn svg {
   width: 18px;
   height: 18px;
+  overflow: visible;
 }
 
 .btn {
@@ -440,16 +441,23 @@ p {
   inset: 0;
   opacity: 0;
   z-index: 0;
-  transition: opacity 1.6s ease;
+  pointer-events: none;
 }
 
-.hero-slide.is-active {
+.hero-slide.is-leaving {
   opacity: 1;
   z-index: 1;
 }
 
+.hero-slide.is-active {
+  opacity: 1;
+  z-index: 2;
+  transition: opacity 1.6s ease;
+}
+
 .hero-slide .ph-img {
   transform: scale(1.15);
+  transition: none;
 }
 
 .hero-slide.is-active .ph-img {
@@ -2263,6 +2271,7 @@ input[type="range"] {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-slide,
+  .hero-slide.is-active,
   .hero-slide .ph-img,
   .gallery-track .ph-img,
   .mosaic .ph-img,
