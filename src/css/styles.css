@@ -494,6 +494,40 @@ p {
   margin: 0 auto 140px;
 }
 
+.hero-copy > .eyebrow,
+.hero-copy > h1,
+.hero-copy > .lead,
+.hero-copy > .hero-actions {
+  animation: hero-copy-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-copy > .eyebrow {
+  animation-delay: 0.06s;
+}
+
+.hero-copy > h1 {
+  animation-delay: 0.18s;
+}
+
+.hero-copy > .lead {
+  animation-delay: 0.32s;
+}
+
+.hero-copy > .hero-actions {
+  animation-delay: 0.46s;
+}
+
+@keyframes hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .hero h1 {
   font-size: clamp(2.8rem, 7vw, 5.4rem);
   max-width: 12ch;
@@ -2276,9 +2310,21 @@ input[type="range"] {
   .gallery-track .ph-img,
   .mosaic .ph-img,
   .mosaic-wide .ph-img,
-  .lang-knob {
+  .lang-knob,
+  .hero-copy > .eyebrow,
+  .hero-copy > h1,
+  .hero-copy > .lead,
+  .hero-copy > .hero-actions {
     animation: none !important;
     transition: none !important;
+  }
+
+  .hero-copy > .eyebrow,
+  .hero-copy > h1,
+  .hero-copy > .lead,
+  .hero-copy > .hero-actions {
+    opacity: 1;
+    transform: none;
   }
 
   .hero-slide.is-active .ph-img {
