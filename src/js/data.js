@@ -368,9 +368,9 @@ export const THEMES = [
 ];
 
 export const GEMS = [
-  { id: "bridge-tailors", title: "Bridge of the Tailors", text: "an elegant 11-arch stone bridge over the Erenik.", tone: "dusk", photo: "bridge-tailors.jpg" },
-  { id: "dranoc", title: "Kulla of Dranoc", text: "fortified stone houses that reveal how highland families lived.", tone: "stone", photo: "dranoc.jpg" },
-  { id: "kacanik", title: "Kaçanik Gorge", text: "a rugged river gorge with a fortress and hiking trails.", tone: "forest", photo: "kacanik.jpg" },
+  { id: "bridge-tailors", title: "Bridge of the Tailors", text: "An elegant 11-arch Ottoman stone bridge over the Erenik river, framed by the Accursed Mountains.", tone: "dusk", photo: "bridge-tailors.jpg" },
+  { id: "dranoc", title: "Kullas of Dranoc", text: "Fortified stone tower-houses that reveal how Albanian highland families lived for centuries.", tone: "stone", photo: "dranoc-2.jpg" },
+  { id: "kacanik", title: "Kaçanik Gorge", text: "A rugged river gorge with an Ottoman-era fortress and hiking trails to hidden waterfalls.", tone: "forest", photo: "kacanik.jpg" },
 ];
 
 export const FOODS = [

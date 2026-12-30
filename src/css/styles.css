@@ -805,6 +805,64 @@ p {
   color: white;
 }
 
+.gem-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.gem-card {
+  min-height: 520px;
+  border-radius: 24px;
+}
+
+.gem-card .ph-img {
+  transition: transform 1.05s ease;
+}
+
+.gem-card:hover .ph-zoom .ph-img {
+  transform: scale(1.1);
+}
+
+.gem-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  margin-bottom: 10px;
+  padding: 5px 11px 5px 9px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #2a2416;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.gem-pill svg {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+
+.gem-card h3 {
+  font-size: 1.55rem;
+  margin-bottom: 0.35em;
+}
+
+.gem-card p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.gems-cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
 .theme-ico,
 .theme-pin {
   position: absolute;
@@ -876,15 +934,22 @@ p {
 .gem-card .overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 30%, rgba(8, 16, 12, 0.78));
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+}
+
+.theme-card .overlay {
+  background: linear-gradient(180deg, transparent 30%, rgba(8, 16, 12, 0.78));
   padding: 22px;
 }
 
-.theme-card h3,
-.gem-card h3 {
+.gem-card .overlay {
+  background: linear-gradient(180deg, transparent 38%, rgba(8, 16, 12, 0.55) 68%, rgba(8, 16, 12, 0.88));
+  padding: 26px 22px 24px;
+}
+
+.theme-card h3 {
   font-size: 1.6rem;
 }
 
@@ -895,8 +960,7 @@ p {
   color: var(--gold);
 }
 
-.theme-card p,
-.gem-card p {
+.theme-card p {
   margin: 0 0 10px;
   color: rgba(255, 255, 255, 0.86);
   font-size: 0.9rem;
@@ -1396,54 +1460,31 @@ p {
   min-width: 260px;
   height: 260px;
   flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.gallery-track,
+.gallery-track .ph,
+.gallery-track .ph-img {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .gallery-track .ph-img,
 .mosaic .ph-img,
 .mosaic-wide .ph-img {
-  animation: ken-in-out 16s ease-in-out infinite;
-  transition: none;
+  transform: scale(1);
+  transition: transform 1.15s ease;
   will-change: transform;
   -webkit-user-drag: none;
   user-select: none;
-}
-
-.gallery-track .ph:nth-child(2n) .ph-img,
-.mosaic-side .tile:nth-child(2n) .ph-img {
-  animation-duration: 18s;
-  animation-delay: -5s;
-}
-
-.gallery-track .ph:nth-child(3n) .ph-img,
-.mosaic-side .tile:nth-child(3n) .ph-img {
-  animation-duration: 20s;
-  animation-delay: -9s;
-}
-
-.gallery-track .ph:nth-child(4n) .ph-img {
-  animation-delay: -12s;
-}
-
-.mosaic .tile.tall .ph-img {
-  animation-duration: 22s;
-}
-
-.mosaic-wide .ph-img {
-  animation-duration: 24s;
-  animation-delay: -7s;
+  pointer-events: none;
 }
 
 .gallery-track .ph:hover .ph-img,
 .mosaic .tile:hover .ph-img,
 .mosaic-wide:hover .ph-img {
-  animation-play-state: paused;
   transform: scale(1.1);
-  transition: transform 1s ease-out;
-}
-
-@keyframes ken-in-out {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.12); }
 }
 
 .gallery-bar {
@@ -2261,6 +2302,7 @@ input[type="range"] {
 
   .split,
   .theme-grid,
+  .gem-grid,
   .dest-grid,
   .food-grid,
   .mosaic,
@@ -2283,6 +2325,10 @@ input[type="range"] {
   .stats-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+
+  .gem-card {
+    min-height: 440px;
   }
 
   .section-head.left {

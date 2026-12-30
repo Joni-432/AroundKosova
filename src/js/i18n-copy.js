@@ -97,9 +97,9 @@ const THEMES = {
 };
 
 const GEMS = {
-  "bridge-tailors": { text: "Një urë elegante prej guri me 11 harqe mbi Erenikun." },
-  dranoc: { text: "Shtëpi të fortifikuara prej guri që tregojnë si jetonin familjet malësore." },
-  kacanik: { text: "Një grykë e ashpër lumi me një kala dhe shtigje ecjeje." },
+  "bridge-tailors": { text: "Një urë osmane elegante prej guri me 11 harqe mbi lumin Erenik, e rrethuar nga Bjeshkët e Nemuna." },
+  dranoc: { text: "Kulla të fortifikuara prej guri që tregojnë si jetonin familjet malësore shqiptare për shekuj." },
+  kacanik: { text: "Një grykë e ashpër lumi me një kala osmane dhe shtigje ecjeje drejt ujëvarave të fshehura." },
 };
 
 const FOODS = {
