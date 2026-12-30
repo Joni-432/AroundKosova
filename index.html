@@ -24,8 +24,11 @@
           <a class="btn btn-ghost" href="/about.html" data-i18n="home.discoverKosovo">Discover Kosovo</a>
         </div>
       </div>
-      <div class="scroll-hint" data-i18n="home.scroll">Scroll ↓</div>
-      <div class="hero-dots" id="hero-dots"></div>
+      <div class="scroll-hint"><span data-i18n="home.scroll">Scroll</span><span class="scroll-chevron" aria-hidden="true">⌄</span></div>
+      <div class="hero-meta">
+        <span id="hero-caption">Rugova Canyon, Peja</span>
+        <div class="hero-dots" id="hero-dots"></div>
+      </div>
       <div class="stats-bar">
         <div><strong>2,656 m</strong><span data-i18n="home.peak">Highest peak</span></div>
         <div><strong>3</strong><span data-i18n="home.unesco">UNESCO sites</span></div>
@@ -68,10 +71,13 @@
 
     <section class="section">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow green" data-i18n="home.topEyebrow">Top destinations</span>
-          <h2 data-i18n="home.topTitle">Places you’ll never forget</h2>
-          <p data-i18n="home.topLead">Drag the carousel to browse. Hearts save a place for later.</p>
+        <div class="section-head left reveal">
+          <div>
+            <span class="eyebrow green" data-i18n="home.topEyebrow">Top destinations</span>
+            <h2 data-i18n="home.topTitle">Places you’ll never forget</h2>
+            <p data-i18n="home.topLead">Twelve unmissable destinations, from vibrant cities and UNESCO monuments to mountain wonderlands.</p>
+          </div>
+          <a class="btn btn-outline" href="/destinations.html" data-i18n="home.viewAll">View all destinations →</a>
         </div>
         <div class="carousel" id="dest-carousel"></div>
       </div>
@@ -127,14 +133,22 @@
 
     <section class="section tight" id="map">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow green" data-i18n="home.mapEyebrow">Interactive map</span>
-          <h2 data-i18n="home.mapTitle">Find your way around Kosovo</h2>
-          <p data-i18n="home.mapLead">Tap a marker to preview a place, open its guide or get directions.</p>
+        <div class="section-head left reveal">
+          <div>
+            <span class="eyebrow green" data-i18n="home.mapEyebrow">Interactive map</span>
+            <h2 data-i18n="home.mapTitle">Find your way around Kosovo</h2>
+            <p data-i18n="home.mapLead">Tap a marker to preview a place, open its guide or get directions.</p>
+          </div>
+          <button class="btn btn-outline" type="button" id="map-expand" data-i18n="home.openMap">Open full map →</button>
         </div>
         <div class="map-shell reveal">
-          <svg class="kosovo-map" id="kosovo-map" viewBox="0 0 720 520" role="img" aria-label="Map of Kosovo" data-i18n-aria="home.mapAria"></svg>
-          <div class="map-popup" id="map-popup"></div>
+          <div class="kosovo-map" id="kosovo-map" role="application" aria-label="Map of Kosovo" data-i18n-aria="home.mapAria"></div>
+        </div>
+        <div class="map-overlay" id="map-overlay" hidden>
+          <div class="map-overlay-panel">
+            <button class="icon-btn map-close" type="button" id="map-close" data-i18n-aria="home.closeMap" aria-label="Close full map">×</button>
+            <div class="kosovo-map kosovo-map-full" id="kosovo-map-full"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -160,7 +174,7 @@
           <span class="eyebrow" data-i18n="home.ctaEyebrow">Trip planner</span>
           <h2 data-i18n="home.ctaTitle">Your perfect itinerary in seconds</h2>
           <p data-i18n="home.ctaLead">Choose your interests and travel days, and we’ll craft a day-by-day route through Kosovo.</p>
-          <a class="btn btn-gold" href="/plan.html" data-i18n="home.ctaBtn">Start planning</a>
+          <a class="btn btn-gold" href="/plan.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2 13 13l-3.8 1.8L11 11z"/></svg> <span data-i18n="home.ctaBtn">Start planning</span></a>
         </div>
       </div>
     </section>
@@ -172,6 +186,7 @@
             <span class="eyebrow green" data-i18n="home.galleryEyebrow">Gallery</span>
             <h2 data-i18n="home.galleryTitle">Kosovo through the lens</h2>
           </div>
+          <a class="btn btn-outline" href="/#gallery" data-i18n="home.openGallery">Open gallery →</a>
         </div>
         <div class="gallery-track" id="gallery-track"></div>
         <div class="gallery-bar" data-gallery-bar><span></span></div>
