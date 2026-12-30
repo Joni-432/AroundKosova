@@ -1,7 +1,8 @@
 export const CONTACT = {
-  email: "hello@example.com",
-  socialLabel: "Social",
-  socialHref: "https://example.com/aroundkosova",
+  email: "AroundKosova@gmail.com",
+  socialLabel: "Instagram",
+  socialDisplay: "instagram.com/aroundkosova",
+  socialHref: "https://instagram.com/aroundkosova",
 };
 
 export const DESTINATIONS = [

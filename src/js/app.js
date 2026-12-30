@@ -258,7 +258,7 @@ function renderFooter() {
           <h3>${esc(t("footer.contact"))}</h3>
           <ul>
             <li><a href="mailto:${CONTACT.email}">${CONTACT.email}</a></li>
-            <li><a href="${CONTACT.socialHref}" target="_blank" rel="noreferrer">${esc(t("contact.social"))}</a></li>
+            <li><a href="${CONTACT.socialHref}" target="_blank" rel="noreferrer">${esc(CONTACT.socialDisplay)}</a></li>
           </ul>
         </div>
       </div>
