@@ -17,18 +17,44 @@ import {
 } from "./data.js";
 import { PHOTO_CREDITS } from "./credits-data.js";
 import { getSaved, toggleSaved, isSaved, clearSaved } from "./saved.js";
+import { applyDomI18n, getLang, t, tCat, tDuration, tRegion, toggleLang } from "./i18n.js";
+import {
+  adventureCopy,
+  craftCopy,
+  destCopy,
+  festivalCopy,
+  foodCopy,
+  galleryLabel,
+  gemCopy,
+  landmarkCopy,
+  natureCopy,
+  themeCopy,
+  traditionCopy,
+} from "./i18n-copy.js";
 
 const page = document.body.dataset.page || "home";
 
 const NAV = [
-  ["home", "/", "Home"],
-  ["destinations", "/destinations.html", "Destinations"],
-  ["nature", "/nature.html", "Nature & Adventure"],
-  ["culture", "/culture.html", "Culture"],
-  ["food", "/food.html", "Food"],
-  ["about", "/about.html", "About"],
-  ["contact", "/contact.html", "Contact"],
+  ["home", "/", "nav.home"],
+  ["destinations", "/destinations.html", "nav.destinations"],
+  ["nature", "/nature.html", "nav.nature"],
+  ["culture", "/culture.html", "nav.culture"],
+  ["food", "/food.html", "nav.food"],
+  ["about", "/about.html", "nav.about"],
+  ["contact", "/contact.html", "nav.contact"],
 ];
+
+const DEFAULT_INTERESTS = ["nature", "history", "food", "adventure"];
+
+let chromeBound = false;
+let heroTimer = 0;
+let destFilter = "All";
+let destBound = false;
+let cultureBound = false;
+let savedBound = false;
+let plannerBound = false;
+let plannerState = null;
+let lastPlan = null;
 
 function esc(value) {
   return String(value ?? "")
@@ -74,48 +100,59 @@ function destCard(d) {
     <article class="dest-card" data-id="${d.id}" data-category="${d.category}" data-tags="${d.tags.join(",")}" data-name="${d.name.toLowerCase()}">
       <div class="dest-media">
         ${ph(d.tone, d.name, "ph-zoom", d.photo)}
-        <span class="chip">${d.category}</span>
-        <button class="heart-btn ${saved ? "is-saved" : ""}" type="button" data-save="${d.id}" aria-label="Save ${d.name}">${heartSvg()}</button>
-        <div class="meta-row"><span>${d.duration}</span>${d.elevation ? `<span>${d.elevation}</span>` : ""}</div>
-        <div class="hover-overlay"><a class="btn btn-gold" href="/destination.html?id=${d.id}">Explore</a></div>
+        <span class="chip">${esc(tCat(d.category))}</span>
+        <button class="heart-btn ${saved ? "is-saved" : ""}" type="button" data-save="${d.id}" aria-label="${esc(t("card.save", { name: d.name }))}">${heartSvg()}</button>
+        <div class="meta-row"><span>${esc(tDuration(d.duration))}</span>${d.elevation ? `<span>${d.elevation}</span>` : ""}</div>
+        <div class="hover-overlay"><a class="btn btn-gold" href="/destination.html?id=${d.id}">${esc(t("card.explore"))}</a></div>
       </div>
       <div class="dest-body">
-        <div class="region">${d.region}</div>
+        <div class="region">${esc(tRegion(d.region))}</div>
         <h3>${d.name}</h3>
-        <p>${d.summary}</p>
-        <a class="explore-link" href="/destination.html?id=${d.id}">Explore More →</a>
+        <p>${esc(destCopy(d, "summary"))}</p>
+        <a class="explore-link" href="/destination.html?id=${d.id}">${esc(t("card.more"))}</a>
       </div>
     </article>`;
+}
+
+function foundLabel(n) {
+  return n === 1 ? t("dest.found", { n }) : t("dest.foundPlural", { n });
+}
+
+function summaryLabel(days, places) {
+  if (days === 1 && places === 1) return t("plan.summaryOne", { days, places });
+  if (days === 1) return t("plan.summaryOneDay", { days, places });
+  if (places === 1) return t("plan.summaryOnePlace", { days, places });
+  return t("plan.summary", { days, places });
 }
 
 function renderHeader() {
   const mount = document.getElementById("site-header");
   if (!mount) return;
   const links = NAV.map(
-    ([id, href, label]) =>
-      `<a href="${href}" class="${page === id || (page === "destination" && id === "destinations") ? "is-active" : ""}">${label}</a>`
+    ([id, href, key]) =>
+      `<a href="${href}" class="${page === id || (page === "destination" && id === "destinations") ? "is-active" : ""}">${esc(t(key))}</a>`
   ).join("");
+  const lang = getLang();
   mount.innerHTML = `
     <header class="site-header" id="header">
       <div class="header-inner">
         <a class="logo" href="/"><span class="logo-mark">AK</span> AroundKosova</a>
         <nav class="nav">${links}</nav>
         <div class="header-tools">
-          <button class="lang-btn" type="button" id="lang-toggle" aria-label="Language">EN</button>
-          <a class="icon-btn" href="/saved.html" aria-label="Saved places">${heartSvg()}</a>
-          <button class="icon-btn" type="button" id="search-open" aria-label="Search">
+          <button class="lang-btn" type="button" id="lang-toggle" aria-label="${esc(t("nav.language"))}">${lang === "sq" ? "AL" : "EN"}</button>
+          <a class="icon-btn" href="/saved.html" aria-label="${esc(t("nav.saved"))}">${heartSvg()}</a>
+          <button class="icon-btn" type="button" id="search-open" aria-label="${esc(t("nav.search"))}">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           </button>
-          <a class="btn btn-gold" href="/plan.html">Plan a Trip</a>
-          <button class="icon-btn menu-toggle" type="button" id="menu-toggle" aria-label="Menu">☰</button>
+          <a class="btn btn-gold" href="/plan.html">${esc(t("nav.plan"))}</a>
+          <button class="icon-btn menu-toggle" type="button" id="menu-toggle" aria-label="${esc(t("nav.menu"))}">☰</button>
         </div>
       </div>
-      <div class="lang-note" id="lang-note">Language toggle placeholder. Full translation is not included yet.</div>
     </header>
-    <nav class="mobile-nav" id="mobile-nav">${links}<a class="btn btn-gold" href="/plan.html">Plan a Trip</a></nav>
+    <nav class="mobile-nav" id="mobile-nav">${links}<a class="btn btn-gold" href="/plan.html">${esc(t("nav.plan"))}</a></nav>
     <div class="search-overlay" id="search-overlay">
       <div class="search-panel">
-        <div class="search-field"><input id="global-search" type="search" placeholder="Search destinations..." /></div>
+        <div class="search-field"><input id="global-search" type="search" placeholder="${esc(t("search.placeholder"))}" /></div>
         <div class="search-results" id="search-results"></div>
       </div>
     </div>`;
@@ -129,48 +166,48 @@ function renderFooter() {
       <div class="wrap footer-grid">
         <div>
           <a class="logo" href="/"><span class="logo-mark">AK</span> AroundKosova</a>
-          <p class="lead" style="margin-top:14px;color:rgba(255,255,255,.72)">Placeholder copy: a guide to Kosovo’s landscapes, traditions, and slow travel days in the heart of the Balkans.</p>
+          <p class="lead" style="margin-top:14px;color:rgba(255,255,255,.72)">${esc(t("footer.lead"))}</p>
         </div>
         <div>
-          <h3>Explore</h3>
+          <h3>${esc(t("footer.explore"))}</h3>
           <ul>
-            <li><a href="/destinations.html">Destinations</a></li>
-            <li><a href="/nature.html">Nature & Adventure</a></li>
-            <li><a href="/culture.html">Culture</a></li>
-            <li><a href="/food.html">Food</a></li>
-            <li><a href="/destinations.html?filter=Culture">Hidden Gems</a></li>
+            <li><a href="/destinations.html">${esc(t("nav.destinations"))}</a></li>
+            <li><a href="/nature.html">${esc(t("nav.nature"))}</a></li>
+            <li><a href="/culture.html">${esc(t("nav.culture"))}</a></li>
+            <li><a href="/food.html">${esc(t("nav.food"))}</a></li>
+            <li><a href="/destinations.html?filter=Culture">${esc(t("footer.gems"))}</a></li>
           </ul>
         </div>
         <div>
-          <h3>Plan</h3>
+          <h3>${esc(t("footer.plan"))}</h3>
           <ul>
-            <li><a href="/#map">Map</a></li>
-            <li><a href="/plan.html">Trip Planner</a></li>
-            <li><a href="/#gallery">Gallery</a></li>
-            <li><a href="/saved.html">Saved places</a></li>
-            <li><a href="/about.html">About</a></li>
+            <li><a href="/#map">${esc(t("footer.map"))}</a></li>
+            <li><a href="/plan.html">${esc(t("footer.planner"))}</a></li>
+            <li><a href="/#gallery">${esc(t("footer.gallery"))}</a></li>
+            <li><a href="/saved.html">${esc(t("nav.saved"))}</a></li>
+            <li><a href="/about.html">${esc(t("nav.about"))}</a></li>
           </ul>
         </div>
         <div>
-          <h3>Contact</h3>
+          <h3>${esc(t("footer.contact"))}</h3>
           <ul>
             <li><a href="mailto:${CONTACT.email}">${CONTACT.email}</a></li>
-            <li><a href="${CONTACT.socialHref}" target="_blank" rel="noreferrer">${CONTACT.socialLabel}</a></li>
+            <li><a href="${CONTACT.socialHref}" target="_blank" rel="noreferrer">${esc(t("contact.social"))}</a></li>
           </ul>
         </div>
       </div>
       <div class="wrap footer-bottom">
-        <span>© 2026 AroundKosova. All rights reserved.</span>
-        <button class="credits-link" type="button" id="credits-open">Photo credits</button>
+        <span>${esc(t("footer.rights"))}</span>
+        <button class="credits-link" type="button" id="credits-open">${esc(t("footer.credits"))}</button>
       </div>
     </footer>
     <div class="credits-overlay" id="credits-overlay" hidden>
       <div class="credits-dialog" role="dialog" aria-modal="true" aria-labelledby="credits-title">
         <div class="credits-head">
-          <h2 id="credits-title">Photo credits</h2>
-          <button class="icon-btn" type="button" id="credits-close" aria-label="Close photo credits">×</button>
+          <h2 id="credits-title">${esc(t("credits.title"))}</h2>
+          <button class="icon-btn" type="button" id="credits-close" aria-label="${esc(t("credits.close"))}">×</button>
         </div>
-        <p class="lead">Photographs are stored locally and come from Wikimedia Commons under the licenses listed below.</p>
+        <p class="lead">${esc(t("credits.lead"))}</p>
         <ul class="credits-list">
           ${PHOTO_CREDITS.map(
             (c) => `<li>
@@ -184,29 +221,49 @@ function renderFooter() {
         </ul>
       </div>
     </div>
-    <button class="to-top" type="button" id="to-top" aria-label="Back to top">↑</button>`;
+    <button class="to-top" type="button" id="to-top" aria-label="${esc(t("footer.top"))}">↑</button>`;
+}
+
+function paintSearchResults() {
+  const input = document.getElementById("global-search");
+  const results = document.getElementById("search-results");
+  if (!input || !results) return;
+  const q = input.value.trim().toLowerCase();
+  const hits = DESTINATIONS.filter((d) => !q || d.name.toLowerCase().includes(q) || d.region.toLowerCase().includes(q) || tRegion(d.region).toLowerCase().includes(q)).slice(0, 8);
+  results.innerHTML = hits.map((d) => `<a href="/destination.html?id=${d.id}">${d.name} · ${esc(tRegion(d.region))}</a>`).join("") || `<p>${esc(t("search.empty"))}</p>`;
+}
+
+function onScroll() {
+  document.getElementById("header")?.classList.toggle("is-solid", window.scrollY > 24);
+  document.getElementById("to-top")?.classList.toggle("is-visible", window.scrollY > 400);
 }
 
 function bindChrome() {
-  const header = document.getElementById("header");
-  const onScroll = () => {
-    if (header) header.classList.toggle("is-solid", window.scrollY > 24);
-    document.getElementById("to-top")?.classList.toggle("is-visible", window.scrollY > 400);
-  };
   onScroll();
-  window.addEventListener("scroll", onScroll, { passive: true });
+  if (!chromeBound) {
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.getElementById("credits-overlay")?.classList.remove("is-open");
+        const overlay = document.getElementById("credits-overlay");
+        if (overlay) overlay.hidden = true;
+        document.getElementById("search-overlay")?.classList.remove("is-open");
+      }
+    });
+    chromeBound = true;
+  }
 
   document.getElementById("menu-toggle")?.addEventListener("click", () => {
     document.getElementById("mobile-nav")?.classList.toggle("is-open");
   });
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
-    document.getElementById("lang-note")?.classList.toggle("is-open");
+    toggleLang();
+    refreshApp();
   });
   document.getElementById("to-top")?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
   const overlay = document.getElementById("search-overlay");
   const input = document.getElementById("global-search");
-  const results = document.getElementById("search-results");
   document.getElementById("search-open")?.addEventListener("click", () => {
     overlay?.classList.add("is-open");
     input?.focus();
@@ -214,12 +271,8 @@ function bindChrome() {
   overlay?.addEventListener("click", (e) => {
     if (e.target === overlay) overlay.classList.remove("is-open");
   });
-  input?.addEventListener("input", () => {
-    const q = input.value.trim().toLowerCase();
-    const hits = DESTINATIONS.filter((d) => !q || d.name.toLowerCase().includes(q) || d.region.toLowerCase().includes(q)).slice(0, 8);
-    results.innerHTML = hits.map((d) => `<a href="/destination.html?id=${d.id}">${d.name} · ${d.region}</a>`).join("") || "<p>No matches.</p>";
-  });
-  input?.dispatchEvent(new Event("input"));
+  input?.addEventListener("input", paintSearchResults);
+  paintSearchResults();
 
   const creditsOverlay = document.getElementById("credits-overlay");
   const openCredits = () => {
@@ -238,9 +291,6 @@ function bindChrome() {
   creditsOverlay?.addEventListener("click", (e) => {
     if (e.target === creditsOverlay) closeCredits();
   });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeCredits();
-  });
 }
 
 function bindSaves(root = document) {
@@ -252,12 +302,14 @@ function bindSaves(root = document) {
       e.stopPropagation();
       const on = toggleSaved(btn.dataset.save);
       btn.classList.toggle("is-saved", on);
+      if (btn.classList.contains("btn")) btn.textContent = on ? t("detail.saved") : t("detail.save");
     });
   });
 }
 
 function enableDrag(el) {
-  if (!el) return;
+  if (!el || el.dataset.dragBound === "1") return;
+  el.dataset.dragBound = "1";
   let down = false;
   let startX = 0;
   let startLeft = 0;
@@ -301,7 +353,8 @@ function reveal() {
 
 function parallax() {
   const media = document.querySelector(".parallax-media");
-  if (!media) return;
+  if (!media || media.dataset.parallaxBound === "1") return;
+  media.dataset.parallaxBound = "1";
   window.addEventListener(
     "scroll",
     () => {
@@ -319,14 +372,14 @@ function renderHome() {
   const themes = document.getElementById("theme-grid");
   if (themes) {
     themes.innerHTML = THEMES.map(
-      (t) => `
-      <a class="theme-card reveal" href="${t.href}">
-        ${ph(t.tone, t.title, "ph-zoom", t.photo)}
+      (item) => `
+      <a class="theme-card reveal is-in" href="${item.href}">
+        ${ph(item.tone, themeCopy(item, "title"), "ph-zoom", item.photo)}
         <div class="overlay">
-          <h3>${t.title}</h3>
-          <p>${t.text}</p>
-          <span class="discover">Discover →</span>
-          <span class="hover-cta btn btn-gold" style="margin-top:10px;width:max-content">Discover</span>
+          <h3>${esc(themeCopy(item, "title"))}</h3>
+          <p>${esc(themeCopy(item, "text"))}</p>
+          <span class="discover">${esc(t("card.discover"))}</span>
+          <span class="hover-cta btn btn-gold" style="margin-top:10px;width:max-content">${esc(t("card.discoverShort"))}</span>
         </div>
       </a>`
     ).join("");
@@ -336,13 +389,13 @@ function renderHome() {
   if (gems) {
     gems.innerHTML = GEMS.map(
       (g) => `
-      <a class="gem-card reveal" href="/destination.html?id=${g.id}">
+      <a class="gem-card reveal is-in" href="/destination.html?id=${g.id}">
         ${ph(g.tone, g.title, "ph-zoom", g.photo)}
         <div class="overlay">
-          <span class="chip" style="position:static;width:max-content;margin-bottom:8px">Hidden Gem</span>
+          <span class="chip" style="position:static;width:max-content;margin-bottom:8px">${esc(t("card.hidden"))}</span>
           <h3>${g.title}</h3>
-          <p>${g.text}</p>
-          <span class="hover-cta btn btn-gold" style="width:max-content">Explore</span>
+          <p>${esc(gemCopy(g, "text"))}</p>
+          <span class="hover-cta btn btn-gold" style="width:max-content">${esc(t("card.explore"))}</span>
         </div>
       </a>`
     ).join("");
@@ -353,12 +406,12 @@ function renderHome() {
     foods.innerHTML = FOODS.slice(0, 3)
       .map(
         (f) => `
-      <article class="food-card reveal">
+      <article class="food-card reveal is-in">
         ${ph(f.tone, f.name, "ph-zoom", f.photo)}
         <div class="body">
-          <div class="region">${f.kicker}</div>
+          <div class="region">${esc(foodCopy(f, "kicker"))}</div>
           <h3>${f.name}</h3>
-          <p>${f.text}</p>
+          <p>${esc(foodCopy(f, "text"))}</p>
         </div>
       </article>`
       )
@@ -366,7 +419,7 @@ function renderHome() {
   }
 
   const gallery = document.getElementById("gallery-track");
-  if (gallery) gallery.innerHTML = GALLERY.map((g) => ph(g.tone, g.label, "", g.photo)).join("");
+  if (gallery) gallery.innerHTML = GALLERY.map((g) => ph(g.tone, galleryLabel(g.label), "", g.photo)).join("");
 
   setupHero();
   setupMap();
@@ -383,22 +436,28 @@ function setupHero() {
   const media = document.getElementById("hero-media");
   const dots = document.getElementById("hero-dots");
   if (!media || !dots) return;
-  let i = 0;
+  let i = Number(media.dataset.slide || 0);
   const paint = () => {
+    media.dataset.slide = String(i);
     media.innerHTML = ph(slides[i].tone, slides[i].label, "", slides[i].photo);
-    dots.innerHTML = slides.map((_, idx) => `<button type="button" class="${idx === i ? "is-active" : ""}" data-dot="${idx}" aria-label="Slide ${idx + 1}"></button>`).join("");
+    dots.innerHTML = slides.map((_, idx) => `<button type="button" class="${idx === i ? "is-active" : ""}" data-dot="${idx}" aria-label="${esc(t("home.slide", { n: idx + 1 }))}"></button>`).join("");
   };
   paint();
-  dots.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-dot]");
-    if (!btn) return;
-    i = Number(btn.dataset.dot);
-    paint();
-  });
-  setInterval(() => {
-    i = (i + 1) % slides.length;
-    paint();
-  }, 7000);
+  if (dots.dataset.bound !== "1") {
+    dots.dataset.bound = "1";
+    dots.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-dot]");
+      if (!btn) return;
+      i = Number(btn.dataset.dot);
+      paint();
+    });
+  }
+  if (!heroTimer) {
+    heroTimer = window.setInterval(() => {
+      i = (Number(media.dataset.slide || 0) + 1) % slides.length;
+      paint();
+    }, 7000);
+  }
 }
 
 function setupMap() {
@@ -429,7 +488,7 @@ function setupMap() {
   svg.innerHTML = `
     <rect width="720" height="520" fill="#d5e4c4"/>
     <path d="M210 70 C280 40, 390 50, 470 90 C560 130, 610 190, 590 270 C575 340, 520 400, 430 440 C340 478, 250 460, 190 400 C130 340, 110 250, 140 170 C160 110, 180 90, 210 70 Z" fill="#b7cf9a" stroke="#7ea36a" stroke-width="3"/>
-    <text x="360" y="500" text-anchor="middle" fill="#5d7a4c" font-size="16" font-family="Inter, sans-serif">Kosovo · map placeholder</text>
+    <text x="360" y="500" text-anchor="middle" fill="#5d7a4c" font-size="16" font-family="Inter, sans-serif">${esc(t("home.mapLabel"))}</text>
     ${pins
       .map((d) => {
         const [x, y] = project(d.id, d.lat, d.lng);
@@ -452,12 +511,12 @@ function setupMap() {
     popup.innerHTML = `
       ${ph(d.tone, d.name, "", d.photo)}
       <div class="body">
-        <div class="region">${d.category}</div>
+        <div class="region">${esc(tCat(d.category))}</div>
         <h3>${d.name}</h3>
-        <p>${d.summary}</p>
+        <p>${esc(destCopy(d, "summary"))}</p>
         <div class="popup-actions">
-          <a class="btn btn-green" href="/destination.html?id=${d.id}">View details →</a>
-          <a class="btn btn-outline" href="${mapsUrl(d)}" target="_blank" rel="noreferrer">Directions</a>
+          <a class="btn btn-green" href="/destination.html?id=${d.id}">${esc(t("map.details"))}</a>
+          <a class="btn btn-outline" href="${mapsUrl(d)}" target="_blank" rel="noreferrer">${esc(t("map.directions"))}</a>
         </div>
       </div>`;
   };
@@ -470,35 +529,45 @@ function setupMap() {
   });
 }
 
-function renderDestinations() {
+function applyDestinations() {
   const grid = document.getElementById("dest-grid");
   const count = document.getElementById("dest-count");
   const search = document.getElementById("dest-search");
   if (!grid) return;
-  const params = new URLSearchParams(location.search);
-  let filter = params.get("filter") || "All";
-  const pills = document.querySelectorAll("[data-filter]");
-  const apply = () => {
-    const q = (search?.value || "").trim().toLowerCase();
-    const items = DESTINATIONS.filter((d) => {
-      const catOk = filter === "All" || d.tags.includes(filter) || d.category === filter;
-      const qOk = !q || d.name.toLowerCase().includes(q) || d.region.toLowerCase().includes(q) || d.summary.toLowerCase().includes(q);
-      return catOk && qOk;
-    });
-    grid.innerHTML = items.map(destCard).join("") || `<p class="empty">No places match that search.</p>`;
-    if (count) count.textContent = `${items.length} place${items.length === 1 ? "" : "s"} found`;
-    pills.forEach((p) => p.classList.toggle("is-active", p.dataset.filter === filter));
-    bindSaves(grid);
-    reveal();
-  };
-  pills.forEach((p) =>
-    p.addEventListener("click", () => {
-      filter = p.dataset.filter;
-      apply();
-    })
-  );
-  search?.addEventListener("input", apply);
-  apply();
+  const q = (search?.value || "").trim().toLowerCase();
+  const items = DESTINATIONS.filter((d) => {
+    const catOk = destFilter === "All" || d.tags.includes(destFilter) || d.category === destFilter;
+    const qOk =
+      !q ||
+      d.name.toLowerCase().includes(q) ||
+      d.region.toLowerCase().includes(q) ||
+      tRegion(d.region).toLowerCase().includes(q) ||
+      destCopy(d, "summary").toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+  grid.innerHTML = items.map(destCard).join("") || `<p class="empty">${esc(t("dest.empty"))}</p>`;
+  if (count) count.textContent = foundLabel(items.length);
+  document.querySelectorAll("[data-filter]").forEach((p) => p.classList.toggle("is-active", p.dataset.filter === destFilter));
+  bindSaves(grid);
+  reveal();
+}
+
+function renderDestinations() {
+  const grid = document.getElementById("dest-grid");
+  const search = document.getElementById("dest-search");
+  if (!grid) return;
+  if (!destBound) {
+    destFilter = new URLSearchParams(location.search).get("filter") || "All";
+    document.querySelectorAll("[data-filter]").forEach((p) =>
+      p.addEventListener("click", () => {
+        destFilter = p.dataset.filter;
+        applyDestinations();
+      })
+    );
+    search?.addEventListener("input", applyDestinations);
+    destBound = true;
+  }
+  applyDestinations();
 }
 
 function renderDestination() {
@@ -511,22 +580,22 @@ function renderDestination() {
     <section class="page-hero">
       <div class="page-hero-media">${ph(d.tone, d.name, "", d.photo)}</div>
       <div class="hero-copy">
-        <span class="eyebrow">${d.region}</span>
+        <span class="eyebrow">${esc(tRegion(d.region))}</span>
         <h1>${d.name}</h1>
-        <p class="lead">${d.summary}</p>
+        <p class="lead">${esc(destCopy(d, "summary"))}</p>
       </div>
     </section>
     <section class="section">
       <div class="wrap split">
         <div>
-          <span class="eyebrow green">${d.category}</span>
+          <span class="eyebrow green">${esc(tCat(d.category))}</span>
           <h2>${d.name}</h2>
-          <p class="lead">${d.detail}</p>
-          <p class="lead">Duration: ${d.duration}${d.elevation ? ` · ${d.elevation}` : ""}</p>
+          <p class="lead">${esc(destCopy(d, "detail"))}</p>
+          <p class="lead">${esc(t("detail.duration", { value: tDuration(d.duration) }))}${d.elevation ? ` · ${d.elevation}` : ""}</p>
           <div class="hero-actions">
-            <button class="btn btn-green" type="button" data-save="${d.id}">${isSaved(d.id) ? "Saved" : "Save place"}</button>
-            <a class="btn btn-outline" href="${mapsUrl(d)}" target="_blank" rel="noreferrer">Directions</a>
-            <a class="btn btn-gold" href="/plan.html">Plan a trip</a>
+            <button class="btn btn-green" type="button" data-save="${d.id}">${isSaved(d.id) ? t("detail.saved") : t("detail.save")}</button>
+            <a class="btn btn-outline" href="${mapsUrl(d)}" target="_blank" rel="noreferrer">${esc(t("map.directions"))}</a>
+            <a class="btn btn-gold" href="/plan.html">${esc(t("detail.plan"))}</a>
           </div>
         </div>
         ${ph(d.tone, d.name, "detail-photo", d.photo2 || d.photo)}
@@ -540,7 +609,7 @@ function renderNature() {
   if (root) {
     root.innerHTML = FEATURED_NATURE.map(
       (f, i) => `
-      <article class="feature-row ${i % 2 ? "reverse" : ""} reveal">
+      <article class="feature-row ${i % 2 ? "reverse" : ""} reveal is-in">
         <div class="collage">
           ${ph(f.tones[0], f.title, "main", f.photos?.[0])}
           ${ph(f.tones[1], `${f.title} detail`, "", f.photos?.[1])}
@@ -548,11 +617,11 @@ function renderNature() {
         </div>
         <div>
           <div class="num">${f.num}</div>
-          <div class="region">${f.kicker}</div>
+          <div class="region">${esc(natureCopy(f, "kicker"))}</div>
           <h2>${f.title}</h2>
-          <p class="lead">${f.text}</p>
-          <div class="tags">${f.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
-          <a class="btn btn-green" href="/destination.html?id=${f.dest}">Explore More →</a>
+          <p class="lead">${esc(natureCopy(f, "text"))}</p>
+          <div class="tags">${natureCopy(f, "tags").map((tag) => `<span class="tag">${esc(tag)}</span>`).join("")}</div>
+          <a class="btn btn-green" href="/destination.html?id=${f.dest}">${esc(t("nature.more"))}</a>
         </div>
       </article>`
     ).join("");
@@ -560,7 +629,7 @@ function renderNature() {
   const grid = document.getElementById("adv-grid");
   if (grid) {
     grid.innerHTML = ADVENTURES.map(
-      (a) => `<article class="adv-card reveal"><div class="ico">▲</div><h3>${a.title}</h3><p>${a.text}</p></article>`
+      (a) => `<article class="adv-card reveal is-in"><div class="ico">▲</div><h3>${esc(adventureCopy(a, "title"))}</h3><p>${esc(adventureCopy(a, "text"))}</p></article>`
     ).join("");
   }
 }
@@ -569,19 +638,22 @@ function renderCulture() {
   const trad = document.getElementById("trad-grid");
   if (trad) {
     trad.innerHTML = TRADITIONS.map(
-      (t) => `<article class="trad-card reveal">${ph(t.tone, t.title, "ph-zoom", t.photo)}<div class="overlay"><span class="eyebrow">${t.kicker}</span><h3>${t.title}</h3><p>${t.text}</p></div></article>`
+      (item) =>
+        `<article class="trad-card reveal is-in">${ph(item.tone, traditionCopy(item, "title"), "ph-zoom", item.photo)}<div class="overlay"><span class="eyebrow">${esc(traditionCopy(item, "kicker"))}</span><h3>${esc(traditionCopy(item, "title"))}</h3><p>${esc(traditionCopy(item, "text"))}</p></div></article>`
     ).join("");
   }
   const land = document.getElementById("land-grid");
   if (land) {
     land.innerHTML = LANDMARKS.map(
-      (l) => `<article class="land-card reveal">${ph(l.tone, l.name, "", l.photo)}<div class="body"><div class="region">${l.place}</div><h3>${l.name}</h3><p>${l.text}</p></div></article>`
+      (l) => `<article class="land-card reveal is-in">${ph(l.tone, l.name, "", l.photo)}<div class="body"><div class="region">${esc(l.place)}</div><h3>${l.name}</h3><p>${esc(landmarkCopy(l, "text"))}</p></div></article>`
     ).join("");
   }
   const list = document.getElementById("fest-list");
   if (list) {
+    const active = Number(list.querySelector(".fest-item.is-active")?.dataset.fest || 0);
     list.innerHTML = FESTIVALS.map(
-      (f, i) => `<button class="fest-item ${i === 0 ? "is-active" : ""}" type="button" data-fest="${i}"><strong>${f.name}</strong><span>${f.when}</span><p>${f.text}</p></button>`
+      (f, i) =>
+        `<button class="fest-item ${i === active ? "is-active" : ""}" type="button" data-fest="${i}"><strong>${f.name}</strong><span>${esc(festivalCopy(f, "when"))}</span><p>${esc(festivalCopy(f, "text"))}</p></button>`
     ).join("");
     const festPhoto = document.getElementById("fest-photo");
     const paintFest = (index) => {
@@ -589,19 +661,23 @@ function renderCulture() {
       if (!festPhoto || !fest) return;
       festPhoto.innerHTML = ph("dusk", fest.name, "", fest.photo);
     };
-    paintFest(0);
-    list.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-fest]");
-      if (!btn) return;
-      list.querySelectorAll(".fest-item").forEach((el) => el.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      paintFest(Number(btn.dataset.fest));
-    });
+    paintFest(active);
+    if (!cultureBound) {
+      list.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-fest]");
+        if (!btn) return;
+        list.querySelectorAll(".fest-item").forEach((el) => el.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        paintFest(Number(btn.dataset.fest));
+      });
+      cultureBound = true;
+    }
   }
   const crafts = document.getElementById("craft-grid");
   if (crafts) {
     crafts.innerHTML = CRAFTS.map(
-      (c) => `<article class="food-card reveal">${ph(c.tone, c.name, "", c.photo)}<div class="body"><div class="region">${c.place}</div><h3>${c.name}</h3><p>${c.text}</p></div></article>`
+      (c) =>
+        `<article class="food-card reveal is-in">${ph(c.tone, c.name, "", c.photo)}<div class="body"><div class="region">${esc(craftCopy(c, "place"))}</div><h3>${c.name}</h3><p>${esc(craftCopy(c, "text"))}</p></div></article>`
     ).join("");
   }
 }
@@ -611,32 +687,48 @@ function renderFood() {
   const grid = document.getElementById("food-grid");
   const flija = FOODS[0];
   if (feature) {
-    feature.innerHTML = `${ph(flija.tone, flija.name, "", flija.photo)}<div class="body"><span class="eyebrow green">${flija.kicker}</span><h2>${flija.name}</h2><p class="lead">${flija.text} Placeholder copy continues: families still gather to bake it for celebrations.</p></div>`;
+    feature.innerHTML = `${ph(flija.tone, flija.name, "", flija.photo)}<div class="body"><span class="eyebrow green">${esc(foodCopy(flija, "kicker"))}</span><h2>${flija.name}</h2><p class="lead">${esc(foodCopy(flija, "text"))} ${esc(t("food.featureExtra"))}</p></div>`;
   }
   if (grid) {
     grid.innerHTML = FOODS.slice(1)
-      .map((f) => `<article class="food-card reveal">${ph(f.tone, f.name, "", f.photo)}<div class="body"><div class="region">${f.kicker}</div><h3>${f.name}</h3><p>${f.text}</p></div></article>`)
+      .map((f) => `<article class="food-card reveal is-in">${ph(f.tone, f.name, "", f.photo)}<div class="body"><div class="region">${esc(foodCopy(f, "kicker"))}</div><h3>${f.name}</h3><p>${esc(foodCopy(f, "text"))}</p></div></article>`)
       .join("");
   }
 }
 
-function renderSaved() {
+function paintSaved() {
   const grid = document.getElementById("saved-grid");
   const count = document.getElementById("saved-count");
   if (!grid) return;
-  const paint = () => {
-    const items = DESTINATIONS.filter((d) => isSaved(d.id));
-    if (count) count.textContent = `${items.length} place${items.length === 1 ? "" : "s"} found`;
-    grid.innerHTML = items.length
-      ? items.map(destCard).join("")
-      : `<p class="empty">No saved places yet. Tap a heart on any destination card.</p>`;
-    bindSaves(grid);
-  };
-  paint();
-  window.addEventListener("saved-changed", paint);
-  document.getElementById("clear-saved")?.addEventListener("click", () => {
-    clearSaved();
-  });
+  const items = DESTINATIONS.filter((d) => isSaved(d.id));
+  if (count) count.textContent = foundLabel(items.length);
+  grid.innerHTML = items.length ? items.map(destCard).join("") : `<p class="empty">${esc(t("saved.empty"))}</p>`;
+  bindSaves(grid);
+}
+
+function renderSaved() {
+  if (!document.getElementById("saved-grid")) return;
+  paintSaved();
+  if (!savedBound) {
+    window.addEventListener("saved-changed", paintSaved);
+    document.getElementById("clear-saved")?.addEventListener("click", () => {
+      clearSaved();
+    });
+    savedBound = true;
+  }
+}
+
+function slotFor(place, slot) {
+  if (!place) {
+    return { free: true, title: t(`plan.${slot}`), text: t("plan.free"), tone: "forest", label: t("plan.free"), photo: "" };
+  }
+  const text =
+    slot === "morning"
+      ? destCopy(place, "summary")
+      : slot === "afternoon"
+        ? destCopy(place, "detail")
+        : t("plan.eveningText", { name: place.name });
+  return { free: false, title: place.name, text, tone: place.tone, label: place.name, photo: place.photo, region: place.region };
 }
 
 function pickSuggestions(interests, selected, days) {
@@ -644,123 +736,179 @@ function pickSuggestions(interests, selected, days) {
   if (!pool.length) pool = [...DESTINATIONS];
   const slots = [];
   for (let day = 1; day <= days; day += 1) {
-    const a = pool[(day - 1) % pool.length];
-    const b = pool[day % pool.length];
-    const c = pool[(day + 1) % pool.length];
+    const morning = pool[(day - 1) % pool.length];
+    const afternoon = pool[day % pool.length];
+    const evening = pool[(day + 1) % pool.length];
     slots.push({
       day,
-      morning: { title: a.name, text: `Morning: ${a.summary}`, tone: a.tone, label: a.name, photo: a.photo },
-      afternoon: { title: b.name, text: `Afternoon: ${b.detail}`, tone: b.tone, label: b.name, photo: b.photo },
-      evening: { title: c.name, text: `Evening: dinner and a slow walk around ${c.name}.`, tone: c.tone, label: c.name, photo: c.photo },
+      morning: slotFor(morning, "morning"),
+      afternoon: slotFor(afternoon, "afternoon"),
+      evening: slotFor(evening, "evening"),
+      overnight: evening.region,
     });
   }
   return slots;
 }
 
-function renderPlanner() {
-  const form = document.getElementById("planner-form");
-  if (!form) return;
-  const params = new URLSearchParams(location.search);
-  const fromSaved = params.get("from") === "saved";
-  const selected = new Set(fromSaved ? getSaved() : []);
-  const interests = new Set(["nature", "history", "food", "adventure"]);
-  let days = 3;
-
-  const daysInput = document.getElementById("days-range");
-  const daysValue = document.getElementById("days-value");
-  const pickGrid = document.getElementById("pick-grid");
-  const summary = document.getElementById("plan-summary");
+function paintItinerary(plan, days) {
   const itinerary = document.getElementById("itinerary");
-
-  pickGrid.innerHTML = DESTINATIONS.map(
-    (d) => `<button class="pick ${selected.has(d.id) ? "is-on" : ""}" type="button" data-pick="${d.id}">${ph(d.tone, d.name, "", d.photo)}<span><strong>${d.name}</strong><br><small>${d.category}</small></span></button>`
-  ).join("");
-
-  const refresh = () => {
-    days = Number(daysInput.value);
-    daysValue.textContent = String(days);
-    document.querySelectorAll("[data-days]").forEach((b) => b.classList.toggle("is-active", Number(b.dataset.days) === days));
-    summary.textContent = `${days} days • ${selected.size} places`;
-  };
-
-  document.querySelectorAll("[data-interest]").forEach((btn) => {
-    btn.classList.toggle("is-on", interests.has(btn.dataset.interest));
-    btn.addEventListener("click", () => {
-      const key = btn.dataset.interest;
-      if (interests.has(key)) interests.delete(key);
-      else interests.add(key);
-      btn.classList.toggle("is-on", interests.has(key));
-    });
-  });
-
-  pickGrid.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-pick]");
-    if (!btn) return;
-    const id = btn.dataset.pick;
-    if (selected.has(id)) selected.delete(id);
-    else selected.add(id);
-    btn.classList.toggle("is-on", selected.has(id));
-    refresh();
-  });
-
-  daysInput.addEventListener("input", refresh);
-  document.querySelectorAll("[data-days]").forEach((b) =>
-    b.addEventListener("click", () => {
-      daysInput.value = b.dataset.days;
-      refresh();
-    })
-  );
-
-  document.getElementById("start-over")?.addEventListener("click", () => {
-    selected.clear();
-    pickGrid.querySelectorAll(".pick").forEach((p) => p.classList.remove("is-on"));
-    itinerary.classList.remove("is-open");
-    refresh();
-  });
-
-  document.getElementById("generate-plan")?.addEventListener("click", () => {
-    const plan = pickSuggestions([...interests], [...selected], days);
-    itinerary.classList.add("is-open");
-    itinerary.innerHTML = `
-      <div class="toolbar" style="margin:28px 0 18px">
-        <div>
-          <span class="eyebrow green">Your itinerary</span>
-          <h2>${days} days around Kosovo</h2>
-        </div>
-        <button class="btn btn-outline" type="button" onclick="window.print()">Print itinerary</button>
+  if (!itinerary) return;
+  itinerary.classList.add("is-open");
+  itinerary.innerHTML = `
+    <div class="toolbar itinerary-head">
+      <div>
+        <span class="eyebrow green">${esc(t("plan.your"))}</span>
+        <h2>${esc(days === 1 ? t("plan.headingOne", { days }) : t("plan.heading", { days }))}</h2>
+        <p class="lead">${esc(summaryLabel(days, plannerState?.selected.size || 0))}</p>
       </div>
+      <button class="btn btn-outline" type="button" id="print-plan">${esc(t("plan.print"))}</button>
+    </div>
+    <div class="timeline">
       ${plan
         .map(
           (d) => `
         <article class="day-block">
-          <div class="day-badge">Day<br>${d.day}</div>
+          <div class="day-rail">
+            <div class="day-badge">${esc(t("plan.day"))}<br>${d.day}</div>
+          </div>
           <div class="day-card">
             ${["morning", "afternoon", "evening"]
               .map((slot) => {
                 const s = d[slot];
-                return `<div class="slot">${ph(s.tone, s.label, "", s.photo)}<div><div class="region">${slot}</div><h4>${s.title}</h4><p>${s.text}</p></div></div>`;
+                return `<div class="slot ${s.free ? "is-free" : ""}">${s.photo ? ph(s.tone, s.label, "", s.photo) : `<div class="slot-free-mark">·</div>`}<div><div class="region">${esc(t(`plan.${slot}`))}</div><h4>${esc(s.title)}</h4><p>${esc(s.text)}</p></div></div>`;
               })
               .join("")}
+            <p class="overnight">${esc(t("plan.overnight", { region: tRegion(d.overnight) }))}</p>
           </div>
         </article>`
         )
         .join("")}
-      <div class="tips-dark">
-        <article><strong>Nature</strong><p>Pack layers and sturdy shoes.</p></article>
-        <article><strong>History</strong><p>Many monuments have modest dress codes.</p></article>
-        <article><strong>Adventure</strong><p>Book via ferrata or ski gear with a local guide.</p></article>
-        <article><strong>Food</strong><p>Ask for the dish of the day.</p></article>
-      </div>`;
-    itinerary.scrollIntoView({ behavior: "smooth" });
-  });
-
-  if (fromSaved && selected.size) {
-    const note = document.getElementById("saved-seed-note");
-    if (note) note.hidden = false;
-  }
-  refresh();
+    </div>
+    <div class="tips-dark">
+      <article><strong>${esc(t("interest.nature"))}</strong><p>${esc(t("plan.tipNature"))}</p></article>
+      <article><strong>${esc(t("interest.history"))}</strong><p>${esc(t("plan.tipHistory"))}</p></article>
+      <article><strong>${esc(t("interest.adventure"))}</strong><p>${esc(t("plan.tipAdventure"))}</p></article>
+      <article><strong>${esc(t("interest.food"))}</strong><p>${esc(t("plan.tipFood"))}</p></article>
+    </div>`;
+  document.getElementById("print-plan")?.addEventListener("click", () => window.print());
 }
 
+function paintPlanner() {
+  if (!plannerState) return;
+  const { selected, interests, days } = plannerState;
+  const daysInput = document.getElementById("days-range");
+  const daysValue = document.getElementById("days-value");
+  const pickGrid = document.getElementById("pick-grid");
+  const summary = document.getElementById("plan-summary");
+  if (daysInput) daysInput.value = String(days);
+  if (daysValue) daysValue.textContent = String(days);
+  document.querySelectorAll("[data-days]").forEach((b) => b.classList.toggle("is-active", Number(b.dataset.days) === days));
+  document.querySelectorAll("[data-interest]").forEach((btn) => btn.classList.toggle("is-on", interests.has(btn.dataset.interest)));
+  if (pickGrid) {
+    pickGrid.innerHTML = DESTINATIONS.map(
+      (d) => `<button class="pick ${selected.has(d.id) ? "is-on" : ""}" type="button" data-pick="${d.id}">
+        ${ph(d.tone, d.name, "", d.photo)}
+        <span><strong>${d.name}</strong><br><small>${esc(tCat(d.category))}</small></span>
+        <span class="pick-check" aria-hidden="true">✓</span>
+      </button>`
+    ).join("");
+  }
+  if (summary) summary.textContent = summaryLabel(days, selected.size);
+  if (lastPlan) paintItinerary(pickSuggestions([...interests], [...selected], days), days);
+}
+
+function resetPlanner() {
+  if (!plannerState) return;
+  plannerState.selected.clear();
+  plannerState.interests = new Set(DEFAULT_INTERESTS);
+  plannerState.days = 3;
+  lastPlan = null;
+  const itinerary = document.getElementById("itinerary");
+  if (itinerary) {
+    itinerary.classList.remove("is-open");
+    itinerary.innerHTML = "";
+  }
+  const note = document.getElementById("saved-seed-note");
+  if (note) note.hidden = true;
+  paintPlanner();
+}
+
+function renderPlanner() {
+  const form = document.getElementById("planner-form");
+  if (!form) return;
+  if (!plannerState) {
+    const params = new URLSearchParams(location.search);
+    const fromSaved = params.get("from") === "saved";
+    plannerState = {
+      selected: new Set(fromSaved ? getSaved() : []),
+      interests: new Set(DEFAULT_INTERESTS),
+      days: 3,
+      fromSaved,
+    };
+    const note = document.getElementById("saved-seed-note");
+    if (note) note.hidden = !(fromSaved && plannerState.selected.size);
+  }
+
+  if (!plannerBound) {
+    document.querySelectorAll("[data-interest]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.interest;
+        if (plannerState.interests.has(key)) plannerState.interests.delete(key);
+        else plannerState.interests.add(key);
+        btn.classList.toggle("is-on", plannerState.interests.has(key));
+      });
+    });
+    document.getElementById("pick-grid")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick]");
+      if (!btn) return;
+      const id = btn.dataset.pick;
+      if (plannerState.selected.has(id)) plannerState.selected.delete(id);
+      else plannerState.selected.add(id);
+      paintPlanner();
+    });
+    document.getElementById("days-range")?.addEventListener("input", (e) => {
+      plannerState.days = Number(e.target.value);
+      paintPlanner();
+    });
+    document.querySelectorAll("[data-days]").forEach((b) =>
+      b.addEventListener("click", () => {
+        plannerState.days = Number(b.dataset.days);
+        paintPlanner();
+      })
+    );
+    document.getElementById("start-over")?.addEventListener("click", resetPlanner);
+    document.getElementById("generate-plan")?.addEventListener("click", () => {
+      lastPlan = pickSuggestions([...plannerState.interests], [...plannerState.selected], plannerState.days);
+      paintItinerary(lastPlan, plannerState.days);
+      document.getElementById("itinerary")?.scrollIntoView({ behavior: "smooth" });
+    });
+    plannerBound = true;
+  }
+  paintPlanner();
+}
+
+function renderPage() {
+  if (page === "home") renderHome();
+  if (page === "destinations") renderDestinations();
+  if (page === "destination") renderDestination();
+  if (page === "nature") renderNature();
+  if (page === "culture") renderCulture();
+  if (page === "food") renderFood();
+  if (page === "saved") renderSaved();
+  if (page === "plan") renderPlanner();
+}
+
+function refreshApp() {
+  applyDomI18n();
+  renderHeader();
+  renderFooter();
+  bindChrome();
+  renderPage();
+  bindSaves();
+  reveal();
+}
+
+applyDomI18n();
 renderHeader();
 renderFooter();
 paintStaticPhotos();
@@ -768,15 +916,6 @@ bindChrome();
 bindSaves();
 reveal();
 parallax();
-
-if (page === "home") renderHome();
-if (page === "destinations") renderDestinations();
-if (page === "destination") renderDestination();
-if (page === "nature") renderNature();
-if (page === "culture") renderCulture();
-if (page === "food") renderFood();
-if (page === "saved") renderSaved();
-if (page === "plan") renderPlanner();
-
+renderPage();
 bindSaves();
 reveal();

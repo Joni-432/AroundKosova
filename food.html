@@ -10,14 +10,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
     <script type="module" src="/src/js/app.js"></script>
   </head>
-  <body data-page="food">
+  <body data-page="food" data-title-key="food.title">
     <div id="site-header"></div>
     <section class="page-hero">
       <div class="page-hero-media"><div class="ph ph-food" data-label="Flija" data-photo="flija.jpg"></div></div>
       <div class="hero-copy">
-        <span class="eyebrow">Food</span>
-        <h1>A table set for guests</h1>
-        <p class="lead">Placeholder copy: slow baking, grill houses, and coffee that lasts all afternoon.</p>
+        <span class="eyebrow" data-i18n="food.eyebrow">Food</span>
+        <h1 data-i18n="food.h1">A table set for guests</h1>
+        <p class="lead" data-i18n="food.lead">Slow baking, grill houses, and coffee that lasts all afternoon.</p>
       </div>
     </section>
     <section class="section">
@@ -29,13 +29,13 @@
     <section class="section band-dark">
       <div class="wrap dining">
         <div>
-          <span class="eyebrow">Dining tips</span>
-          <h2>How to eat well here</h2>
+          <span class="eyebrow" data-i18n="food.tipsEyebrow">Dining tips</span>
+          <h2 data-i18n="food.tipsTitle">How to eat well here</h2>
           <ul class="check-list">
-            <li><span class="check">✓</span> Placeholder: lunch is the main meal; many traditional restaurants serve generous set menus.</li>
-            <li><span class="check">✓</span> Placeholder: tipping around 10% is appreciated in restaurants.</li>
-            <li><span class="check">✓</span> Placeholder: ask for local wine, or try macchiato as the everyday coffee.</li>
-            <li><span class="check">✓</span> Placeholder: bakeries open early — go for warm burek in the morning.</li>
+            <li><span class="check">✓</span> <span data-i18n="food.tip1">Lunch is the main meal; many traditional restaurants serve generous set menus.</span></li>
+            <li><span class="check">✓</span> <span data-i18n="food.tip2">Tipping around 10% is appreciated in restaurants.</span></li>
+            <li><span class="check">✓</span> <span data-i18n="food.tip3">Ask for local wine, or try macchiato as the everyday coffee.</span></li>
+            <li><span class="check">✓</span> <span data-i18n="food.tip4">Bakeries open early — go for warm burek in the morning.</span></li>
           </ul>
         </div>
         <div class="ph ph-dusk" data-label="Café in Prishtina" data-photo="cafe.jpg" style="min-height:360px"></div>

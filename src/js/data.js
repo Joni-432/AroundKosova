@@ -1,6 +1,6 @@
 export const CONTACT = {
   email: "hello@example.com",
-  socialLabel: "Social placeholder",
+  socialLabel: "Social",
   socialHref: "https://example.com/aroundkosova",
 };
 
@@ -18,8 +18,8 @@ export const DESTINATIONS = [
     tone: "stone",
     photo: "prizren.jpg",
     photo2: "prizren-bridge.jpg",
-    summary: "Placeholder copy: Ottoman bridges, a hilltop fortress, and a lively old town above the river.",
-    detail: "Placeholder copy for a longer guide. Walk the bazaar, climb to the fortress at sunset, and linger in riverside cafés.",
+    summary: "Ottoman bridges, a hilltop fortress, and a lively old town above the river.",
+    detail: "Walk the bazaar, climb to the fortress at sunset, and linger in riverside cafés.",
     interests: ["history", "culture", "food"],
   },
   {
@@ -35,8 +35,8 @@ export const DESTINATIONS = [
     tone: "city",
     photo: "prishtina.jpg",
     photo2: "library.jpg",
-    summary: "Placeholder copy: café streets, bold architecture, and an energetic capital scene.",
-    detail: "Placeholder copy for a longer guide. Start with the centre, then wander neighbourhood cafés and evening markets.",
+    summary: "café streets, bold architecture, and an energetic capital scene.",
+    detail: "Start with the centre, then wander neighbourhood cafés and evening markets.",
     interests: ["culture", "food"],
   },
   {
@@ -52,8 +52,8 @@ export const DESTINATIONS = [
     tone: "lake",
     photo: "peja.jpg",
     photo2: "rugova-3.jpg",
-    summary: "Placeholder copy: a gateway town for mountain roads, monasteries, and outdoor days.",
-    detail: "Placeholder copy for a longer guide. Use Peja as a base for Rugova Canyon and nearby heritage sites.",
+    summary: "a gateway town for mountain roads, monasteries, and outdoor days.",
+    detail: "Use Peja as a base for Rugova Canyon and nearby heritage sites.",
     interests: ["adventure", "nature", "history"],
   },
   {
@@ -69,8 +69,8 @@ export const DESTINATIONS = [
     tone: "dusk",
     photo: "gjakova.jpg",
     photo2: "gjakova-night.jpg",
-    summary: "Placeholder copy: a long Ottoman bazaar and an elegant stone bridge.",
-    detail: "Placeholder copy for a longer guide. Browse workshops, then walk the old market street toward the river.",
+    summary: "a long Ottoman bazaar and an elegant stone bridge.",
+    detail: "Browse workshops, then walk the old market street toward the river.",
     interests: ["history", "culture", "food"],
   },
   {
@@ -86,8 +86,8 @@ export const DESTINATIONS = [
     tone: "forest",
     photo: "rugova.jpg",
     photo2: "rugova-2.jpg",
-    summary: "Placeholder copy: a dramatic gorge with limestone walls, via ferrata, and a long zip line.",
-    detail: "Placeholder copy for a longer guide. Hike the canyon rim, try the via ferrata, and stay overnight in a mountain village.",
+    summary: "a dramatic gorge with limestone walls, via ferrata, and a long zip line.",
+    detail: "Hike the canyon rim, try the via ferrata, and stay overnight in a mountain village.",
     interests: ["nature", "adventure"],
   },
   {
@@ -103,8 +103,8 @@ export const DESTINATIONS = [
     tone: "snow",
     photo: "brezovica.jpg",
     photo2: "brezovica-3.jpg",
-    summary: "Placeholder copy: winter slopes and summer meadows in the Sharr range.",
-    detail: "Placeholder copy for a longer guide. Ski in winter, hike ridgelines in summer, and watch weather change quickly.",
+    summary: "winter slopes and summer meadows in the Sharr range.",
+    detail: "Ski in winter, hike ridgelines in summer, and watch weather change quickly.",
     interests: ["adventure", "nature"],
   },
   {
@@ -120,8 +120,8 @@ export const DESTINATIONS = [
     tone: "lake",
     photo: "mirusha.jpg",
     photo2: "mirusha-2.jpg",
-    summary: "Placeholder copy: a chain of lakes and cascades through a limestone canyon.",
-    detail: "Placeholder copy for a longer guide. Follow the canyon path, swim where it is safe, and pack water shoes.",
+    summary: "a chain of lakes and cascades through a limestone canyon.",
+    detail: "Follow the canyon path, swim where it is safe, and pack water shoes.",
     interests: ["nature", "adventure"],
   },
   {
@@ -137,8 +137,8 @@ export const DESTINATIONS = [
     tone: "stone",
     photo: "gadime.jpg",
     photo2: "gadime-2.jpg",
-    summary: "Placeholder copy: marble halls, underground passages, and glittering formations.",
-    detail: "Placeholder copy for a longer guide. Join a guided visit and bring a light layer — the cave stays cool.",
+    summary: "marble halls, underground passages, and glittering formations.",
+    detail: "Join a guided visit and bring a light layer — the cave stays cool.",
     interests: ["nature", "adventure"],
   },
   {
@@ -154,8 +154,8 @@ export const DESTINATIONS = [
     tone: "forest",
     photo: "prevalla-2.jpg",
     photo2: "prevalla.jpg",
-    summary: "Placeholder copy: alpine meadows, pine forest, and a high mountain pass.",
-    detail: "Placeholder copy for a longer guide. Picnic above Prizren, then continue toward the Sharr ridges.",
+    summary: "alpine meadows, pine forest, and a high mountain pass.",
+    detail: "Picnic above Prizren, then continue toward the Sharr ridges.",
     interests: ["nature", "adventure"],
   },
   {
@@ -170,8 +170,8 @@ export const DESTINATIONS = [
     lng: 21.435,
     tone: "dusk",
     photo: "novo-brdo.jpg",
-    summary: "Placeholder copy: medieval fortress ruins on a ridge above old mining country.",
-    detail: "Placeholder copy for a longer guide. Walk the walls for wide views and read the site as a short half-day trip.",
+    summary: "medieval fortress ruins on a ridge above old mining country.",
+    detail: "Walk the walls for wide views and read the site as a short half-day trip.",
     interests: ["history"],
   },
   {
@@ -187,8 +187,8 @@ export const DESTINATIONS = [
     tone: "snow",
     photo: "gjeravica-3.jpg",
     photo2: "gjeravica.jpg",
-    summary: "Placeholder copy: Kosovo’s highest summit, with a glacial lake beneath the peak.",
-    detail: "Placeholder copy for a longer guide. Start early, check the forecast, and go with a local guide if you are new to the range.",
+    summary: "Kosovo’s highest summit, with a glacial lake beneath the peak.",
+    detail: "Start early, check the forecast, and go with a local guide if you are new to the range.",
     interests: ["adventure", "nature"],
   },
   {
@@ -203,8 +203,8 @@ export const DESTINATIONS = [
     lng: 20.266,
     tone: "stone",
     photo: "decani.jpg",
-    summary: "Placeholder copy: a UNESCO-listed monastery with frescoes and a quiet courtyard.",
-    detail: "Placeholder copy for a longer guide. Dress modestly, keep voices low, and allow time for the church interior.",
+    summary: "a UNESCO-listed monastery with frescoes and a quiet courtyard.",
+    detail: "Dress modestly, keep voices low, and allow time for the church interior.",
     interests: ["history", "culture"],
   },
   {
@@ -219,8 +219,8 @@ export const DESTINATIONS = [
     lng: 21.193,
     tone: "gold",
     photo: "gracanica.jpg",
-    summary: "Placeholder copy: a 14th-century church known for its frescoes, close to the capital.",
-    detail: "Placeholder copy for a longer guide. Pair the visit with a slow afternoon in Prishtina.",
+    summary: "a 14th-century church known for its frescoes, close to the capital.",
+    detail: "Pair the visit with a slow afternoon in Prishtina.",
     interests: ["history", "culture"],
   },
   {
@@ -235,8 +235,8 @@ export const DESTINATIONS = [
     lng: 21.31,
     tone: "lake",
     photo: "batllava.jpg",
-    summary: "Placeholder copy: a reservoir less than an hour from the capital, good for a slow afternoon.",
-    detail: "Placeholder copy for a longer guide. Walk the shore, swim in season, and bring a picnic.",
+    summary: "a reservoir less than an hour from the capital, good for a slow afternoon.",
+    detail: "Walk the shore, swim in season, and bring a picnic.",
     interests: ["nature"],
   },
   {
@@ -252,8 +252,8 @@ export const DESTINATIONS = [
     tone: "forest",
     photo: "brod.jpg",
     photo2: "brod-2.jpg",
-    summary: "Placeholder copy: a highland village with ski slopes nearby and quiet stone lanes.",
-    detail: "Placeholder copy for a longer guide. Combine with Prevalla or a short ridge walk.",
+    summary: "a highland village with ski slopes nearby and quiet stone lanes.",
+    detail: "Combine with Prevalla or a short ridge walk.",
     interests: ["culture", "nature"],
   },
   {
@@ -269,8 +269,8 @@ export const DESTINATIONS = [
     tone: "forest",
     photo: "germia.jpg",
     photo2: "germia-2.jpg",
-    summary: "Placeholder copy: forest trails on the edge of the capital.",
-    detail: "Placeholder copy for a longer guide. An easy morning walk before cafés in town.",
+    summary: "forest trails on the edge of the capital.",
+    detail: "An easy morning walk before cafés in town.",
     interests: ["nature"],
   },
   {
@@ -285,8 +285,8 @@ export const DESTINATIONS = [
     lng: 21.26,
     tone: "lake",
     photo: "kacanik.jpg",
-    summary: "Placeholder copy: a river gorge with a fortress and hiking trails.",
-    detail: "Placeholder copy for a longer guide. Follow the riverside path and stop at viewpoints.",
+    summary: "a river gorge with a fortress and hiking trails.",
+    detail: "Follow the riverside path and stop at viewpoints.",
     interests: ["nature", "adventure"],
   },
   {
@@ -302,8 +302,8 @@ export const DESTINATIONS = [
     tone: "stone",
     photo: "dranoc.jpg",
     photo2: "dranoc-2.jpg",
-    summary: "Placeholder copy: a fortified stone tower-house that reveals how highland families lived.",
-    detail: "Placeholder copy for a longer guide. Visit with a local host if a tour is offered.",
+    summary: "a fortified stone tower-house that reveals how highland families lived.",
+    detail: "Visit with a local host if a tour is offered.",
     interests: ["culture", "history"],
   },
   {
@@ -319,8 +319,8 @@ export const DESTINATIONS = [
     tone: "lake",
     photo: "leqinat-2.jpg",
     photo2: "leqinat.jpg",
-    summary: "Placeholder copy: a glacial lake reached by a mountain trail.",
-    detail: "Placeholder copy for a longer guide. Start early and carry layers — weather turns fast.",
+    summary: "a glacial lake reached by a mountain trail.",
+    detail: "Start early and carry layers — weather turns fast.",
     interests: ["nature", "adventure"],
   },
   {
@@ -335,8 +335,8 @@ export const DESTINATIONS = [
     lng: 20.425,
     tone: "dusk",
     photo: "bridge-tailors.jpg",
-    summary: "Placeholder copy: an elegant 18th-century stone bridge over the Erenik river.",
-    detail: "Placeholder copy for a longer guide. Walk it at golden hour and continue into the old town.",
+    summary: "an elegant 18th-century stone bridge over the Erenik river.",
+    detail: "Walk it at golden hour and continue into the old town.",
     interests: ["history", "culture"],
   },
   {
@@ -352,8 +352,8 @@ export const DESTINATIONS = [
     tone: "gold",
     photo: "patriarchate-2.jpg",
     photo2: "patriarchate.jpg",
-    summary: "Placeholder copy: a medieval church complex at the mouth of Rugova Canyon.",
-    detail: "Placeholder copy for a longer guide. Pair with a canyon drive the same day.",
+    summary: "a medieval church complex at the mouth of Rugova Canyon.",
+    detail: "Pair with a canyon drive the same day.",
     interests: ["history", "culture"],
   },
 ];
@@ -368,59 +368,59 @@ export const THEMES = [
 ];
 
 export const GEMS = [
-  { id: "bridge-tailors", title: "Bridge of the Tailors", text: "Placeholder copy: an elegant 11-arch stone bridge over the Erenik.", tone: "dusk", photo: "bridge-tailors.jpg" },
-  { id: "dranoc", title: "Kulla of Dranoc", text: "Placeholder copy: fortified stone houses that reveal how highland families lived.", tone: "stone", photo: "dranoc.jpg" },
-  { id: "kacanik", title: "Kaçanik Gorge", text: "Placeholder copy: a rugged river gorge with a fortress and hiking trails.", tone: "forest", photo: "kacanik.jpg" },
+  { id: "bridge-tailors", title: "Bridge of the Tailors", text: "an elegant 11-arch stone bridge over the Erenik.", tone: "dusk", photo: "bridge-tailors.jpg" },
+  { id: "dranoc", title: "Kulla of Dranoc", text: "fortified stone houses that reveal how highland families lived.", tone: "stone", photo: "dranoc.jpg" },
+  { id: "kacanik", title: "Kaçanik Gorge", text: "a rugged river gorge with a fortress and hiking trails.", tone: "forest", photo: "kacanik.jpg" },
 ];
 
 export const FOODS = [
-  { id: "flija", name: "Flija", kicker: "National dish", text: "Placeholder copy: thin layers of batter and cream baked slowly under a lid.", tone: "food", photo: "flija.jpg" },
-  { id: "pite", name: "Pite", kicker: "Savoury pie", text: "Placeholder copy: hand-stretched pastry with cheese, spinach, or minced meat.", tone: "gold", photo: "pite.jpg" },
-  { id: "tave", name: "Tavë", kicker: "Clay pot casserole", text: "Placeholder copy: slow-baked meat or vegetables with yoghurt.", tone: "dusk", photo: "tave.jpg" },
-  { id: "burek", name: "Burek", kicker: "Bakery staple", text: "Placeholder copy: flaky pastry sold hot from neighbourhood bakeries.", tone: "stone", photo: "burek.jpg" },
-  { id: "qebapa", name: "Qebapa", kicker: "Grill houses", text: "Placeholder copy: charcoal-grilled minced meat with bread and onions.", tone: "food", photo: "qebapa.jpg" },
-  { id: "ajvar", name: "Ajvar", kicker: "Autumn tradition", text: "Placeholder copy: roasted pepper spread served with bread as a starter.", tone: "forest", photo: "ajvar.jpg" },
-  { id: "macchiato", name: "Macchiato", kicker: "Café culture", text: "Placeholder copy: the everyday coffee that stretches through long conversations.", tone: "city", photo: "macchiato.jpg" },
+  { id: "flija", name: "Flija", kicker: "National dish", text: "thin layers of batter and cream baked slowly under a lid.", tone: "food", photo: "flija.jpg" },
+  { id: "pite", name: "Pite", kicker: "Savoury pie", text: "hand-stretched pastry with cheese, spinach, or minced meat.", tone: "gold", photo: "pite.jpg" },
+  { id: "tave", name: "Tavë", kicker: "Clay pot casserole", text: "slow-baked meat or vegetables with yoghurt.", tone: "dusk", photo: "tave.jpg" },
+  { id: "burek", name: "Burek", kicker: "Bakery staple", text: "flaky pastry sold hot from neighbourhood bakeries.", tone: "stone", photo: "burek.jpg" },
+  { id: "qebapa", name: "Qebapa", kicker: "Grill houses", text: "charcoal-grilled minced meat with bread and onions.", tone: "food", photo: "qebapa.jpg" },
+  { id: "ajvar", name: "Ajvar", kicker: "Autumn tradition", text: "roasted pepper spread served with bread as a starter.", tone: "forest", photo: "ajvar.jpg" },
+  { id: "macchiato", name: "Macchiato", kicker: "Café culture", text: "the everyday coffee that stretches through long conversations.", tone: "city", photo: "macchiato.jpg" },
 ];
 
 export const LANDMARKS = [
-  { name: "Prizren Fortress", place: "Prizren", text: "Placeholder copy: hilltop ruins with views over the old town.", tone: "stone", photo: "prizren-fortress.jpg" },
-  { name: "Sinan Pasha Mosque", place: "Prizren", text: "Placeholder copy: an Ottoman mosque with a slender minaret.", tone: "dusk", photo: "sinan-pasha.jpg" },
-  { name: "Visoki Dečani Monastery", place: "Deçan", text: "Placeholder copy: a 14th-century monastery famed for frescoes.", tone: "gold", photo: "decani.jpg" },
-  { name: "Patriarchate of Peć", place: "Peja", text: "Placeholder copy: a church complex at the canyon mouth.", tone: "forest", photo: "patriarchate-2.jpg" },
-  { name: "Gračanica Monastery", place: "Gračanica", text: "Placeholder copy: a UNESCO-listed church near the capital.", tone: "city", photo: "gracanica.jpg" },
-  { name: "National Library", place: "Prishtina", text: "Placeholder copy: a landmark of bold late-modern architecture.", tone: "city", photo: "library.jpg" },
-  { name: "NEWBORN Monument", place: "Prishtina", text: "Placeholder copy: a colourful civic sculpture in the centre.", tone: "lake", photo: "newborn.jpg" },
-  { name: "Bridge of the Tailors", place: "Gjakova", text: "Placeholder copy: a long stone bridge over the Erenik.", tone: "dusk", photo: "bridge-tailors.jpg" },
+  { name: "Prizren Fortress", place: "Prizren", text: "hilltop ruins with views over the old town.", tone: "stone", photo: "prizren-fortress.jpg" },
+  { name: "Sinan Pasha Mosque", place: "Prizren", text: "an Ottoman mosque with a slender minaret.", tone: "dusk", photo: "sinan-pasha.jpg" },
+  { name: "Visoki Dečani Monastery", place: "Deçan", text: "a 14th-century monastery famed for frescoes.", tone: "gold", photo: "decani.jpg" },
+  { name: "Patriarchate of Peć", place: "Peja", text: "a church complex at the canyon mouth.", tone: "forest", photo: "patriarchate-2.jpg" },
+  { name: "Gračanica Monastery", place: "Gračanica", text: "a UNESCO-listed church near the capital.", tone: "city", photo: "gracanica.jpg" },
+  { name: "National Library", place: "Prishtina", text: "a landmark of bold late-modern architecture.", tone: "city", photo: "library.jpg" },
+  { name: "NEWBORN Monument", place: "Prishtina", text: "a colourful civic sculpture in the centre.", tone: "lake", photo: "newborn.jpg" },
+  { name: "Bridge of the Tailors", place: "Gjakova", text: "a long stone bridge over the Erenik.", tone: "dusk", photo: "bridge-tailors.jpg" },
 ];
 
 export const FESTIVALS = [
-  { name: "Dokufest", when: "Prizren · August", text: "Placeholder copy: a documentary and short film festival in the old town.", photo: "dokufest.jpg" },
-  { name: "Sunny Hill Festival", when: "Prishtina · Summer", text: "Placeholder copy: a major summer music festival in the capital.", photo: "sunnyhill.jpg" },
-  { name: "Prishtina Jazz Festival", when: "Prishtina · Autumn", text: "Placeholder copy: intimate concerts with regional and international musicians.", photo: "prishtina.jpg" },
-  { name: "Independence Day", when: "Nationwide · 17 February", text: "Placeholder copy: concerts, flags, and gatherings in town squares.", photo: "independence.jpg" },
-  { name: "Albanian Flag Day", when: "Nationwide · 28 November", text: "Placeholder copy: a day of national pride with music and gatherings.", photo: "newborn.jpg" },
+  { name: "Dokufest", when: "Prizren · August", text: "a documentary and short film festival in the old town.", photo: "dokufest.jpg" },
+  { name: "Sunny Hill Festival", when: "Prishtina · Summer", text: "a major summer music festival in the capital.", photo: "sunnyhill.jpg" },
+  { name: "Prishtina Jazz Festival", when: "Prishtina · Autumn", text: "intimate concerts with regional and international musicians.", photo: "prishtina.jpg" },
+  { name: "Independence Day", when: "Nationwide · 17 February", text: "concerts, flags, and gatherings in town squares.", photo: "independence.jpg" },
+  { name: "Albanian Flag Day", when: "Nationwide · 28 November", text: "a day of national pride with music and gatherings.", photo: "newborn.jpg" },
 ];
 
 export const CRAFTS = [
-  { name: "Silver Filigree", place: "Prizren", text: "Placeholder copy: delicate jewellery spun from fine silver threads.", tone: "stone", photo: "filigree.jpg" },
-  { name: "Plis Making", place: "Gjakova & Prizren", text: "Placeholder copy: master craftsmen still shape white felt caps by hand.", tone: "gold", photo: "plis-making.jpg" },
-  { name: "Carpets & Weaving", place: "Highland villages", text: "Placeholder copy: colourful hand-woven rugs, socks and embroidered costumes.", tone: "dusk", photo: "carpet.jpg" },
+  { name: "Silver Filigree", place: "Prizren", text: "delicate jewellery spun from fine silver threads.", tone: "stone", photo: "filigree.jpg" },
+  { name: "Plis Making", place: "Gjakova & Prizren", text: "master craftsmen still shape white felt caps by hand.", tone: "gold", photo: "plis-making.jpg" },
+  { name: "Carpets & Weaving", place: "Highland villages", text: "colourful hand-woven rugs, socks and embroidered costumes.", tone: "dusk", photo: "carpet.jpg" },
 ];
 
 export const TRADITIONS = [
-  { kicker: "A sacred promise", title: "Besa & Hospitality", text: "Placeholder copy: guests are welcomed as family. Expect coffee, food and conversation wherever you go.", tone: "dusk", photo: "cafe.jpg" },
-  { kicker: "Symbol of welcome", title: "The Plis", text: "Placeholder copy: the white felt cap known as the plis has been worn for centuries.", tone: "gold", photo: "plis.jpg" },
-  { kicker: "Circle, lahuta and valle", title: "Music & Dance", text: "Placeholder copy: two-stringed çifteli and epic songs passed down for generations.", tone: "forest", photo: "dance.jpg" },
+  { kicker: "A sacred promise", title: "Besa & Hospitality", text: "guests are welcomed as family. Expect coffee, food and conversation wherever you go.", tone: "dusk", photo: "cafe.jpg" },
+  { kicker: "Symbol of welcome", title: "The Plis", text: "the white felt cap known as the plis has been worn for centuries.", tone: "gold", photo: "plis.jpg" },
+  { kicker: "Circle, lahuta and valle", title: "Music & Dance", text: "two-stringed çifteli and epic songs passed down for generations.", tone: "forest", photo: "dance.jpg" },
 ];
 
 export const ADVENTURES = [
-  { title: "Hiking & Trekking", text: "Placeholder copy: Accursed Mountains, Sharr ridges, and marked trails." },
-  { title: "Via Ferrata", text: "Placeholder copy: protected climbing routes on canyon walls." },
-  { title: "Skiing", text: "Placeholder copy: winter slopes at Brezovica and nearby resorts." },
-  { title: "Caving", text: "Placeholder copy: marble halls at Gadime and other caves." },
-  { title: "Swimming & Kayaking", text: "Placeholder copy: Mirusha pools and calm waters of Batllava Lake." },
-  { title: "Paragliding & Zipline", text: "Placeholder copy: fly over valleys and soar across Rugova gorge." },
+  { title: "Hiking & Trekking", text: "Accursed Mountains, Sharr ridges, and marked trails." },
+  { title: "Via Ferrata", text: "protected climbing routes on canyon walls." },
+  { title: "Skiing", text: "winter slopes at Brezovica and nearby resorts." },
+  { title: "Caving", text: "marble halls at Gadime and other caves." },
+  { title: "Swimming & Kayaking", text: "Mirusha pools and calm waters of Batllava Lake." },
+  { title: "Paragliding & Zipline", text: "fly over valleys and soar across Rugova gorge." },
 ];
 
 export const FEATURED_NATURE = [
@@ -428,7 +428,7 @@ export const FEATURED_NATURE = [
     num: "01",
     kicker: "Accursed Mountains · 600–2,500 m",
     title: "Rugova Canyon",
-    text: "Placeholder copy: the Lumbardhi river carved a 25 km gorge. Hike, climb, or take the zip line between the walls.",
+    text: "the Lumbardhi river carved a 25 km gorge. Hike, climb, or take the zip line between the walls.",
     tags: ["Via ferrata", "Zip line", "Hiking trails"],
     dest: "rugova",
     tones: ["forest", "lake", "stone"],
@@ -438,7 +438,7 @@ export const FEATURED_NATURE = [
     num: "02",
     kicker: "Sharr Mountains · 1,700–2,520 m",
     title: "Brezovica",
-    text: "Placeholder copy: long, uncrowded ski runs in winter and wildflower meadows in summer.",
+    text: "long, uncrowded ski runs in winter and wildflower meadows in summer.",
     tags: ["Skiing (Dec–Mar)", "Summer hikes", "Sharr Mountains National Park"],
     dest: "brezovica",
     tones: ["snow", "dusk", "forest"],
@@ -448,7 +448,7 @@ export const FEATURED_NATURE = [
     num: "03",
     kicker: "Malisheva",
     title: "Mirusha Waterfalls",
-    text: "Placeholder copy: 16 lakes and 13 cascades tumbling through a limestone canyon.",
+    text: "16 lakes and 13 cascades tumbling through a limestone canyon.",
     tags: ["16 lakes", "Summer swimming", "Canyon-rim trails"],
     dest: "mirusha",
     tones: ["lake", "forest", "stone"],
@@ -458,7 +458,7 @@ export const FEATURED_NATURE = [
     num: "04",
     kicker: "Accursed Mountains · 2,656 m",
     title: "Gjeravica",
-    text: "Placeholder copy: the classic ascent passes a glacial lake before the final rocky push.",
+    text: "the classic ascent passes a glacial lake before the final rocky push.",
     tags: ["Summit at 2,656 m", "Glacial lake", "Views into three countries"],
     dest: "gjeravica",
     tones: ["snow", "lake", "forest"],

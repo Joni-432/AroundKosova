@@ -10,48 +10,60 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
     <script type="module" src="/src/js/app.js"></script>
   </head>
-  <body data-page="plan">
+  <body data-page="plan" data-title-key="plan.title">
     <div id="site-header"></div>
     <section class="page-hero">
       <div class="page-hero-media"><div class="ph ph-gold" data-label="Prevalla" data-photo="prevalla-2.jpg"></div></div>
       <div class="hero-copy">
-        <span class="eyebrow">Trip planner</span>
-        <h1>Your perfect itinerary in seconds</h1>
-        <p class="lead">Choose interests, set the number of days, and pick places if you already know them.</p>
+        <span class="eyebrow" data-i18n="plan.eyebrow">Trip planner</span>
+        <h1 data-i18n="plan.h1">Your perfect itinerary in seconds</h1>
+        <p class="lead" data-i18n="plan.lead">Choose interests, set the number of days, and pick places if you already know them.</p>
       </div>
     </section>
     <section class="section">
       <div class="wrap">
-        <p class="lead" id="saved-seed-note" hidden>Seeded from your saved places. Adjust anything before you generate.</p>
+        <p class="lead" id="saved-seed-note" hidden data-i18n="plan.seed">Seeded from your saved places. Adjust anything before you generate.</p>
         <form class="planner" id="planner-form" onsubmit="return false">
           <aside class="panel">
-            <h2>1 · Choose your interests</h2>
+            <h2 data-i18n="plan.interests">1 · Choose your interests</h2>
             <div class="interest-grid">
-              <button class="interest is-on" type="button" data-interest="nature">Nature</button>
-              <button class="interest is-on" type="button" data-interest="history">History</button>
-              <button class="interest is-on" type="button" data-interest="food">Food</button>
-              <button class="interest is-on" type="button" data-interest="adventure">Adventure</button>
+              <button class="interest is-on" type="button" data-interest="nature">
+                <span class="interest-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19c8-1 12-8 13-15-7 1-13 6-13 15z"/><path d="M5 19c2-4 6-7 10-8"/></svg></span>
+                <span data-i18n="interest.nature">Nature</span>
+              </button>
+              <button class="interest is-on" type="button" data-interest="history">
+                <span class="interest-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16M6 20V10l6-5 6 5v10M9 20v-6h6v6"/></svg></span>
+                <span data-i18n="interest.history">History</span>
+              </button>
+              <button class="interest is-on" type="button" data-interest="food">
+                <span class="interest-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3v8M6 3v5a2 2 0 0 0 4 0V3M8 11v10M16 3v18M16 3c2.5 0 4 2 4 5s-1.5 4-4 4"/></svg></span>
+                <span data-i18n="interest.food">Food</span>
+              </button>
+              <button class="interest is-on" type="button" data-interest="adventure">
+                <span class="interest-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 19l7-12 4 6 2-3 5 9H3z"/><path d="M14 8l2-4 2 3"/></svg></span>
+                <span data-i18n="interest.adventure">Adventure</span>
+              </button>
             </div>
-            <h2 style="margin-top:28px">2 · How many days?</h2>
+            <h2 style="margin-top:28px" data-i18n="plan.days">2 · How many days?</h2>
             <div class="days-value" id="days-value">3</div>
-            <input id="days-range" type="range" min="1" max="10" value="3" />
+            <input id="days-range" type="range" min="2" max="10" value="3" />
             <div class="day-pills">
-              <button class="pill" type="button" data-days="2">2 days</button>
-              <button class="pill is-active" type="button" data-days="3">3 days</button>
-              <button class="pill" type="button" data-days="5">5 days</button>
-              <button class="pill" type="button" data-days="7">7 days</button>
-              <button class="pill" type="button" data-days="10">10 days</button>
+              <button class="pill" type="button" data-days="2" data-i18n="days.n" data-i18n-n="2">2 days</button>
+              <button class="pill is-active" type="button" data-days="3" data-i18n="days.n" data-i18n-n="3">3 days</button>
+              <button class="pill" type="button" data-days="5" data-i18n="days.n" data-i18n-n="5">5 days</button>
+              <button class="pill" type="button" data-days="7" data-i18n="days.n" data-i18n-n="7">7 days</button>
+              <button class="pill" type="button" data-days="10" data-i18n="days.n" data-i18n-n="10">10 days</button>
             </div>
           </aside>
           <div class="panel">
-            <h2>3 · Pick destinations (optional)</h2>
-            <p class="lead">Leave empty and we’ll choose the best places for your interests.</p>
+            <h2 data-i18n="plan.pick">3 · Pick destinations (optional)</h2>
+            <p class="lead" data-i18n="plan.pickLead">Leave empty and we’ll choose the best places for your interests.</p>
             <div class="pick-grid" id="pick-grid"></div>
             <div class="planner-bar">
-              <strong id="plan-summary">3 days • 0 places</strong>
+              <strong id="plan-summary">3 days · 0 places</strong>
               <div class="saved-actions">
-                <button class="btn btn-outline" type="button" id="start-over">Start over</button>
-                <button class="btn btn-green" type="button" id="generate-plan">Generate itinerary</button>
+                <button class="btn btn-outline" type="button" id="start-over" data-i18n="plan.start">Start over</button>
+                <button class="btn btn-green" type="button" id="generate-plan" data-i18n="plan.generate">Generate itinerary</button>
               </div>
             </div>
           </div>

@@ -10,14 +10,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
     <script type="module" src="/src/js/app.js"></script>
   </head>
-  <body data-page="nature">
+  <body data-page="nature" data-title-key="nature.title">
     <div id="site-header"></div>
     <section class="page-hero">
       <div class="page-hero-media"><div class="ph ph-snow" data-label="Rugova Canyon" data-photo="rugova.jpg"></div></div>
       <div class="hero-copy">
-        <span class="eyebrow">Nature & adventure</span>
-        <h1>Where the wild things are</h1>
-        <p class="lead">Placeholder copy: Kosovo’s mountains, canyons and lakes are among the last undiscovered natural treasures in Europe.</p>
+        <span class="eyebrow" data-i18n="nature.eyebrow">Nature & adventure</span>
+        <h1 data-i18n="nature.h1">Where the wild things are</h1>
+        <p class="lead" data-i18n="nature.lead">Kosovo’s mountains, canyons and lakes are among the last undiscovered natural treasures in Europe.</p>
       </div>
     </section>
     <section class="section">
@@ -26,8 +26,8 @@
     <section class="section band-dark">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow">Go further</span>
-          <h2>Adventures waiting for you</h2>
+          <span class="eyebrow" data-i18n="nature.further">Go further</span>
+          <h2 data-i18n="nature.adventures">Adventures waiting for you</h2>
         </div>
         <div class="adv-grid" id="adv-grid"></div>
       </div>
